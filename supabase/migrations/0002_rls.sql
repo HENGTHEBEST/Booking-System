@@ -55,9 +55,21 @@ create policy "members read notifications" on notifications_log
     exists (select 1 from bookings bk where bk.id = booking_id and is_business_member(bk.business_id))
   );
 
--- Note: `service_staff`, `service_addons`, `booking_addons` have RLS enabled above but
--- no policies yet (default-deny). The public booking flow (Tasks 13-14) never uses the
--- browser/anon client for writes to these tables — it goes through createAdminClient()
--- server-side with explicit ID checks in code, so RLS does not block guest bookings.
--- Matching member policies for these three tables, following the same is_business_member
--- pattern via their parent's business_id join, are added in Task 22.
+-- Task 22: policies for the three join tables left default-deny by Task 4.
+create policy "members read service_staff" on service_staff
+  for select using (exists (select 1 from services s where s.id = service_id and is_business_member(s.business_id)));
+create policy "members write service_staff" on service_staff
+  for all using (exists (select 1 from services s where s.id = service_id and is_business_member(s.business_id)))
+  with check (exists (select 1 from services s where s.id = service_id and is_business_member(s.business_id)));
+
+create policy "members read service_addons" on service_addons
+  for select using (exists (select 1 from services s where s.id = service_id and is_business_member(s.business_id)));
+create policy "members write service_addons" on service_addons
+  for all using (exists (select 1 from services s where s.id = service_id and is_business_member(s.business_id)))
+  with check (exists (select 1 from services s where s.id = service_id and is_business_member(s.business_id)));
+
+create policy "members read booking_addons" on booking_addons
+  for select using (exists (select 1 from bookings b where b.id = booking_id and is_business_member(b.business_id)));
+create policy "members write booking_addons" on booking_addons
+  for all using (exists (select 1 from bookings b where b.id = booking_id and is_business_member(b.business_id)))
+  with check (exists (select 1 from bookings b where b.id = booking_id and is_business_member(b.business_id)));
