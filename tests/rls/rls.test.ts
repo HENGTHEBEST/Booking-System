@@ -24,8 +24,7 @@ describe("RLS isolation", () => {
     businessBId = (data as { id: string } | null)?.id as string;
   });
 
-  // Un-skipped in Task 5 once seed data (real Supabase auth users) exists.
-  it.skip("owner A cannot read business B's staff", async () => {
+  it("owner A cannot read business B's staff", async () => {
     const { data, error } = await businessAOwnerClient
       .from("staff")
       .select("*")

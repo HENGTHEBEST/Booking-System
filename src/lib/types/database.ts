@@ -1,8 +1,15 @@
 export type IndustryTemplate = "barber" | "clinic" | "photographer" | "consultant";
 export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
 export type PaymentStatus = "unpaid" | "deposit_paid" | "paid";
+export type NotificationChannel = "email" | "telegram";
+export type NotificationType =
+  | "confirmation"
+  | "reminder_24h"
+  | "reminder_2h"
+  | "followup"
+  | "staff_alert";
 
-export interface Business {
+export type Business = {
   id: string;
   slug: string;
   name: string;
@@ -16,7 +23,7 @@ export interface Business {
   created_at: string;
 }
 
-export interface Staff {
+export type Staff = {
   id: string;
   business_id: string;
   user_id: string | null;
@@ -31,7 +38,7 @@ export interface Staff {
   created_at: string;
 }
 
-export interface Service {
+export type Service = {
   id: string;
   business_id: string;
   name: string;
@@ -44,7 +51,19 @@ export interface Service {
   created_at: string;
 }
 
-export interface Customer {
+export type ServiceStaff = {
+  service_id: string;
+  staff_id: string;
+}
+
+export type ServiceAddon = {
+  id: string;
+  service_id: string;
+  name: string;
+  price_cents: number;
+}
+
+export type Customer = {
   id: string;
   business_id: string;
   name: string;
@@ -55,7 +74,7 @@ export interface Customer {
   created_at: string;
 }
 
-export interface Booking {
+export type Booking = {
   id: string;
   business_id: string;
   service_id: string;
@@ -69,4 +88,79 @@ export interface Booking {
   created_at: string;
 }
 
-export type Database = Record<string, unknown>;
+export type BookingAddon = {
+  booking_id: string;
+  addon_id: string;
+}
+
+export type NotificationLog = {
+  id: string;
+  booking_id: string;
+  channel: NotificationChannel;
+  type: NotificationType;
+  sent_at: string;
+  status: string;
+}
+
+// Supabase's generic client expects a Database type shaped as
+// { [schema]: { Tables: { [table]: { Row, Insert, Update, Relationships } }, Views, Functions } }
+// to infer query/insert/update payloads (see @supabase/postgrest-js's GenericTable/
+// GenericSchema). Insert/Update make columns with a database default (id, created_at,
+// and any column with `default`/nullable in the migration) optional; every other
+// column stays required on insert.
+type WithDefaults<Row, DefaultKeys extends keyof Row> = Omit<Row, DefaultKeys> &
+  Partial<Pick<Row, DefaultKeys>>;
+
+type Table<Row, Insert> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      businesses: Table<
+        Business,
+        WithDefaults<
+          Business,
+          "id" | "created_at" | "logo_url" | "timezone" | "opening_hours" | "booking_policy" | "cancellation_policy"
+        >
+      >;
+      staff: Table<
+        Staff,
+        WithDefaults<
+          Staff,
+          | "id"
+          | "created_at"
+          | "user_id"
+          | "role"
+          | "photo_url"
+          | "working_hours"
+          | "breaks"
+          | "days_off"
+          | "telegram_chat_id"
+          | "telegram_invite_token"
+        >
+      >;
+      services: Table<
+        Service,
+        WithDefaults<
+          Service,
+          "id" | "created_at" | "description" | "price_cents" | "buffer_minutes" | "deposit_cents" | "is_online"
+        >
+      >;
+      service_staff: Table<ServiceStaff, ServiceStaff>;
+      service_addons: Table<ServiceAddon, WithDefaults<ServiceAddon, "id" | "price_cents">>;
+      customers: Table<Customer, WithDefaults<Customer, "id" | "created_at" | "phone" | "notes" | "custom_fields">>;
+      bookings: Table<Booking, WithDefaults<Booking, "id" | "created_at" | "status" | "payment_status" | "notes">>;
+      booking_addons: Table<BookingAddon, BookingAddon>;
+      notifications_log: Table<NotificationLog, WithDefaults<NotificationLog, "id" | "sent_at" | "status">>;
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+}
