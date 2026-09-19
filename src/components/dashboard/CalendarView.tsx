@@ -1,5 +1,6 @@
 "use client";
 import { Badge } from "@/components/ui/Badge";
+import { PaymentStatusToggle } from "@/components/booking/PaymentStatusToggle";
 import type { Booking } from "@/lib/types/database";
 
 export type BookingAction = "confirm" | "cancel" | "no_show" | "complete";
@@ -43,6 +44,7 @@ export function CalendarView({
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge status={b.status}>{b.status}</Badge>
+                  <PaymentStatusToggle bookingId={b.id} initialStatus={b.payment_status} />
                   <select
                     className="text-xs border border-border rounded px-1 py-0.5"
                     onChange={(e) => onAction(b.id, e.target.value as BookingAction)}
