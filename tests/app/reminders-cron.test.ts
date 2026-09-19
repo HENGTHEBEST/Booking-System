@@ -22,4 +22,13 @@ describe("findBookingsNeedingReminder", () => {
     const result = findBookingsNeedingReminder(bookings, log, now, "reminder_24h");
     expect(result.map((b) => b.id)).toEqual(["in-24h"]);
   });
+
+  it("selects completed bookings ~2h after end_at for followup", () => {
+    const now = new Date("2026-09-20T12:00:00Z");
+    const bookings = [
+      { ...makeBooking("just-ended", "2026-09-20T09:45:00Z"), end_at: "2026-09-20T10:00:00Z" },
+    ];
+    const result = findBookingsNeedingReminder(bookings, [], now, "followup");
+    expect(result.map((b) => b.id)).toEqual(["just-ended"]);
+  });
 });
