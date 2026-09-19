@@ -49,7 +49,7 @@ export async function GET() {
       const b = booking as BookingWithJoins;
       const isFollowup = type === "followup";
       await resend.emails.send({
-        from: "bookings@yourapp.com",
+        from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
         to: b.customers.email,
         subject: isFollowup
           ? `How was your ${b.services.name} at ${b.businesses.name}?`

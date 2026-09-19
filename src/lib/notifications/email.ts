@@ -39,7 +39,7 @@ export async function sendBookingConfirmationEmail(
     manageUrl,
   });
   await resend.emails.send({
-    from: "bookings@yourapp.com",
+    from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
     to: customer.email,
     subject,
     html,
