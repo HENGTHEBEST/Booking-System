@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickBookableStaff } from "@/components/customer/BookingWizard";
+import { pickBookableStaff } from "@/lib/bookable-staff";
 import type { Staff, ServiceStaff } from "@/lib/types/database";
 
 function makeStaff(id: string): Staff {

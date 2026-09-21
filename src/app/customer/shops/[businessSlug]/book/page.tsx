@@ -1,7 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentCustomer } from "@/lib/current-customer";
-import { BookingWizard, pickBookableStaff } from "@/components/customer/BookingWizard";
+import { BookingWizard } from "@/components/customer/BookingWizard";
+import { pickBookableStaff } from "@/lib/bookable-staff";
 import { notFound } from "next/navigation";
 import type { Staff, ServiceStaff } from "@/lib/types/database";
 

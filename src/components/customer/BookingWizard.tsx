@@ -3,18 +3,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
-import type { Staff, ServiceStaff } from "@/lib/types/database";
-
-export function pickBookableStaff(
-  allStaff: Staff[],
-  serviceId: string,
-  serviceStaffLinks: ServiceStaff[]
-): Staff[] {
-  const linksForService = serviceStaffLinks.filter((l) => l.service_id === serviceId);
-  if (linksForService.length === 0) return allStaff;
-  const allowedIds = new Set(linksForService.map((l) => l.staff_id));
-  return allStaff.filter((s) => allowedIds.has(s.id));
-}
+import type { Staff } from "@/lib/types/database";
 
 interface Slot {
   time: string;
