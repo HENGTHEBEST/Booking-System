@@ -96,14 +96,24 @@ export function BookingWizard({
             {bookableStaff.map((s) => (
               <Card
                 key={s.id}
-                className="flex items-center gap-3 cursor-pointer hover:bg-surface"
+                className="flex items-center gap-3 cursor-pointer hover:border-border-strong transition-colors"
                 onClick={() => {
                   setSelectedStaffId(s.id);
                   setStep("time");
                 }}
               >
-                <div className="font-medium">{s.name}</div>
-                {s.role && <div className="text-sm text-muted">{s.role}</div>}
+                {s.photo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- arbitrary owner-provided URL
+                  <img src={s.photo_url} alt={s.name} className="w-10 h-10 rounded-full object-cover shrink-0" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                    {s.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <div className="font-medium">{s.name}</div>
+                  {s.role && <div className="text-sm text-muted">{s.role}</div>}
+                </div>
               </Card>
             ))}
           </div>

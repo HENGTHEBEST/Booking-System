@@ -16,6 +16,7 @@ export async function updateStaffProfile(staffId: string, formData: FormData): P
       name: String(formData.get("name") ?? ""),
       role: String(formData.get("role") ?? ""),
       bio: String(formData.get("bio") ?? ""),
+      photo_url: String(formData.get("photo_url") ?? "").trim() || null,
     })
     .eq("id", staffId)
     .eq("business_id", business.id);

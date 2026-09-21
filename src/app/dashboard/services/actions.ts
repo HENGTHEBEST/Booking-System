@@ -16,10 +16,13 @@ export async function createService(formData: FormData): Promise<void> {
   const validation = validateServiceInput(input);
   if (!validation.valid) throw new Error(validation.error);
 
+  const description = String(formData.get("description") ?? "").trim();
+
   const supabase = await createServerClient();
   await supabase.from("services").insert({
     business_id: business.id,
     name: input.name,
+    description: description || null,
     duration_minutes: input.duration_minutes,
     price_cents: input.price_cents,
     buffer_minutes: Number(formData.get("buffer_minutes") ?? 0),
