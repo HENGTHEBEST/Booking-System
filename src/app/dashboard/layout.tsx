@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Image from "next/image";
 import { getCurrentBusiness } from "@/lib/current-business";
 import { createServerClient } from "@/lib/supabase/server";
 import { getIndustryTemplate } from "@/lib/industry-templates";
@@ -26,10 +27,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <aside className="fixed left-0 top-0 h-full w-64 bg-surface2 z-50 flex flex-col justify-between border-r border-border">
         <div className="flex flex-col">
           <div className="p-4 flex flex-col gap-3">
-            <div className="flex items-center gap-2.5 pb-1">
-              {/* eslint-disable-next-line @next/next/no-img-element -- next/image blocks SVG optimization by default */}
-              <img src="/images/aptly-logo.svg" alt="Aptly" width={24} height={24} className="rounded" />
-              <span className="font-display font-semibold text-lg tracking-tight">Aptly</span>
+            <div className="pb-1">
+              <Image src="/images/bookora-logo.png" alt="Bookora" width={141} height={116} className="h-8 w-auto" />
             </div>
             <div className="px-3 py-2.5 bg-surface rounded">
               <div className="text-sm font-medium truncate">{business.name}</div>

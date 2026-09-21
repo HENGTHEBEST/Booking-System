@@ -17,24 +17,31 @@ export default async function BookPage({
   const { serviceId } = await searchParams;
   const supabase = createAdminClient();
 
+  // Kick off everything that doesn't depend on the business row resolving
+  // first, so they run concurrently instead of paying a network round-trip
+  // each, one after another.
+  const customerPromise = getCurrentCustomer();
+  const userPromise = createServerClient().then((client) => client.auth.getUser());
+
   const { data: business } = await supabase.from("businesses").select("*").eq("slug", businessSlug).maybeSingle();
   if (!business) notFound();
 
-  const { data: staff } = await supabase.from("staff").select("*").eq("business_id", business.id);
-  const { data: links } = await supabase.from("service_staff").select("*").eq("service_id", serviceId);
+  const [{ data: staff }, { data: links }, customer, { data: userData }] = await Promise.all([
+    supabase.from("staff").select("*").eq("business_id", business.id),
+    supabase.from("service_staff").select("*").eq("service_id", serviceId),
+    customerPromise,
+    userPromise,
+  ]);
+
   const bookableStaff = pickBookableStaff(
     (staff as Staff[] | null) ?? [],
     serviceId,
     (links as ServiceStaff[] | null) ?? []
   );
 
-  const customer = await getCurrentCustomer();
-
   // A customer's first-ever booking has no per-business `customers` row yet
   // (that's only created here, at booking time), so fall back to their auth
   // account's own email/metadata for prefill.
-  const sessionClient = await createServerClient();
-  const { data: userData } = await sessionClient.auth.getUser();
   const prefill = customer
     ? { name: customer.name, email: customer.email, phone: customer.phone ?? "" }
     : userData.user

@@ -20,6 +20,11 @@ export default async function MyBookingsPage({
 
   const supabase = await createServerClient();
 
+  // businesses/services don't depend on the customer-rows lookup below, so
+  // kick them off immediately instead of waiting on that chain first.
+  const businessesPromise = supabase.from("businesses").select("*");
+  const servicesPromise = supabase.from("services").select("*");
+
   // RLS ("customers read own rows") scopes this to the caller's own
   // business-scoped customer rows via customers.user_id = auth.uid() —
   // no manual filter needed here.
@@ -32,8 +37,7 @@ export default async function MyBookingsPage({
     .in("customer_id", customerIds.length ? customerIds : ["00000000-0000-0000-0000-000000000000"])
     .order("start_at", { ascending: false });
 
-  const { data: businesses } = await supabase.from("businesses").select("*");
-  const { data: services } = await supabase.from("services").select("*");
+  const [{ data: businesses }, { data: services }] = await Promise.all([businessesPromise, servicesPromise]);
   const businessById = new Map(((businesses as Business[] | null) ?? []).map((b) => [b.id, b]));
   const serviceById = new Map(((services as Service[] | null) ?? []).map((s) => [s.id, s]));
 

@@ -16,10 +16,8 @@ export function AuthCard({
           <Image src={imageSrc} alt={imageAlt} fill className="object-cover" priority />
         </div>
         <div className="lg:w-[54%] w-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 py-10">
-          <div className="flex items-center gap-2.5 mb-8">
-            {/* eslint-disable-next-line @next/next/no-img-element -- next/image blocks SVG optimization by default */}
-            <img src="/images/aptly-logo.svg" alt="Aptly" width={32} height={32} className="rounded" />
-            <span className="font-display font-bold text-lg tracking-tight uppercase">Aptly</span>
+          <div className="mb-8">
+            <Image src="/images/bookora-logo.png" alt="Bookora" width={141} height={116} className="h-12 w-auto" />
           </div>
           {children}
         </div>

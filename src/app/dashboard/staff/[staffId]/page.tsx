@@ -16,25 +16,21 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ st
   const business = await getCurrentBusiness();
   const supabase = await createServerClient();
 
-  const { data: staffRow } = await supabase
-    .from("staff")
-    .select("*")
-    .eq("id", staffId)
-    .eq("business_id", business!.id)
-    .maybeSingle();
+  const todayStart = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
+
+  const [{ data: staffRow }, { data: upcomingBookings }, { data: services }] = await Promise.all([
+    supabase.from("staff").select("*").eq("id", staffId).eq("business_id", business!.id).maybeSingle(),
+    supabase
+      .from("bookings")
+      .select("*")
+      .eq("staff_id", staffId)
+      .gte("start_at", todayStart)
+      .neq("status", "cancelled")
+      .order("start_at"),
+    supabase.from("services").select("*").eq("business_id", business!.id),
+  ]);
   if (!staffRow) notFound();
   const staff = staffRow as Staff;
-
-  const todayStart = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
-  const { data: upcomingBookings } = await supabase
-    .from("bookings")
-    .select("*")
-    .eq("staff_id", staffId)
-    .gte("start_at", todayStart)
-    .neq("status", "cancelled")
-    .order("start_at");
-
-  const { data: services } = await supabase.from("services").select("*").eq("business_id", business!.id);
   const serviceById = new Map(((services as Service[] | null) ?? []).map((s) => [s.id, s]));
 
   const bookings = (upcomingBookings as Booking[] | null) ?? [];

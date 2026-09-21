@@ -8,9 +8,9 @@ export function generateBookingIcs(booking: Booking, business: Business, service
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Aptly//Booking//EN",
+    "PRODID:-//Bookora//Booking//EN",
     "BEGIN:VEVENT",
-    `UID:${booking.id}@aptly`,
+    `UID:${booking.id}@bookora`,
     `DTSTART:${toIcsDate(booking.start_at)}`,
     `DTEND:${toIcsDate(booking.end_at)}`,
     `SUMMARY:${service.name} at ${business.name}`,

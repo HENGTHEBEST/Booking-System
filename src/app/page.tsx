@@ -12,7 +12,7 @@ const FEATURES = [
   {
     step: "02",
     title: "Share your booking link",
-    body: "Your business gets its own page in the Aptly marketplace where customers can find you and see what you offer.",
+    body: "Your business gets its own page in the Bookora marketplace where customers can find you and see what you offer.",
   },
   {
     step: "03",
@@ -53,11 +53,8 @@ export default function LandingPage() {
     <main className="flex flex-col">
       <header className="sticky top-0 z-50 w-full border-b border-border bg-bg/90 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto h-20 px-6 sm:px-10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element -- next/image blocks SVG optimization by default */}
-            <img src="/images/aptly-logo.svg" alt="Aptly" width={32} height={32} className="rounded" />
-            <span className="font-display font-bold text-xl tracking-tight">Aptly</span>
-          </div>
+          <Image src="/images/bookora-logo.png" alt="Bookora" width={141} height={116} className="h-10 w-auto" priority />
+
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted font-medium">
             <a href="#features" className="hover:text-ink transition-colors">How it works</a>
             <a href="#verticals" className="hover:text-ink transition-colors">Who it&apos;s for</a>
@@ -78,7 +75,7 @@ export default function LandingPage() {
               Effortless appointments for independent businesses.
             </h1>
             <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl animate-fade-up stagger-1">
-              Barbers, clinics, photographers, and consultants get a booking page customers can find on Aptly.
+              Barbers, clinics, photographers, and consultants get a booking page customers can find on Bookora.
               Owners run their whole schedule from one dashboard.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2 animate-fade-up stagger-2">
@@ -252,12 +249,8 @@ export default function LandingPage() {
 
       <footer className="bg-surface2/50 border-t border-border">
         <div className="max-w-7xl mx-auto px-6 sm:px-10 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
-          <div className="flex items-center gap-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element -- next/image blocks SVG optimization by default */}
-            <img src="/images/aptly-logo.svg" alt="Aptly" width={24} height={24} className="rounded" />
-            <span className="font-semibold text-ink">Aptly</span>
-          </div>
-          <p>© {new Date().getFullYear()} Aptly. All rights reserved.</p>
+          <Image src="/images/bookora-logo.png" alt="Bookora" width={141} height={116} className="h-7 w-auto" />
+          <p>© {new Date().getFullYear()} Bookora. All rights reserved.</p>
         </div>
       </footer>
     </main>

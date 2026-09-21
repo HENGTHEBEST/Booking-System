@@ -11,8 +11,10 @@ export default async function ShopPage({ params }: { params: Promise<{ businessS
   const supabase = createAdminClient();
   const { data: business } = await supabase.from("businesses").select("*").eq("slug", businessSlug).maybeSingle();
   if (!business) notFound();
-  const { data: services } = await supabase.from("services").select("*").eq("business_id", business.id);
-  const { data: staff } = await supabase.from("staff").select("*").eq("business_id", business.id);
+  const [{ data: services }, { data: staff }] = await Promise.all([
+    supabase.from("services").select("*").eq("business_id", business.id),
+    supabase.from("staff").select("*").eq("business_id", business.id),
+  ]);
   const template = getIndustryTemplate(business.industry_template);
 
   return (

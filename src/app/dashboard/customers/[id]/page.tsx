@@ -9,13 +9,11 @@ import type { Booking, Service } from "@/lib/types/database";
 export default async function CustomerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createServerClient();
-  const { data: customer } = await supabase.from("customers").select("*").eq("id", id).single();
+  const [{ data: customer }, { data: bookings }] = await Promise.all([
+    supabase.from("customers").select("*").eq("id", id).single(),
+    supabase.from("bookings").select("*").eq("customer_id", id).order("start_at", { ascending: false }),
+  ]);
   if (!customer) notFound();
-  const { data: bookings } = await supabase
-    .from("bookings")
-    .select("*")
-    .eq("customer_id", id)
-    .order("start_at", { ascending: false });
 
   const bookingList = (bookings as Booking[]) ?? [];
   const stats = computeCustomerStats(bookingList);

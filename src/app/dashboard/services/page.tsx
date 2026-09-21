@@ -9,21 +9,20 @@ import type { Service, Booking } from "@/lib/types/database";
 export default async function ServicesPage() {
   const business = await getCurrentBusiness();
   const supabase = await createServerClient();
-  const { data: services } = await supabase
-    .from("services")
-    .select("*")
-    .eq("business_id", business!.id)
-    .order("created_at");
 
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
-  const { data: monthBookings } = await supabase
-    .from("bookings")
-    .select("service_id")
-    .eq("business_id", business!.id)
-    .gte("start_at", monthStart.toISOString())
-    .neq("status", "cancelled");
+
+  const [{ data: services }, { data: monthBookings }] = await Promise.all([
+    supabase.from("services").select("*").eq("business_id", business!.id).order("created_at"),
+    supabase
+      .from("bookings")
+      .select("service_id")
+      .eq("business_id", business!.id)
+      .gte("start_at", monthStart.toISOString())
+      .neq("status", "cancelled"),
+  ]);
 
   const bookingCountByService = new Map<string, number>();
   for (const b of (monthBookings as Pick<Booking, "service_id">[] | null) ?? []) {

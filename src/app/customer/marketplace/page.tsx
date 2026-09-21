@@ -23,8 +23,10 @@ export default async function MarketplacePage({
 }) {
   const { q = "", type = "all" } = await searchParams;
   const supabase = createAdminClient();
-  const { data: businesses } = await supabase.from("businesses").select("*");
-  const { data: services } = await supabase.from("services").select("*");
+  const [{ data: businesses }, { data: services }] = await Promise.all([
+    supabase.from("businesses").select("*"),
+    supabase.from("services").select("*"),
+  ]);
 
   const servicesByBusiness = new Map<string, Service[]>();
   for (const s of (services as Service[] | null) ?? []) {
@@ -41,7 +43,7 @@ export default async function MarketplacePage({
     <div className="mx-auto max-w-5xl px-4 py-12">
       <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">Marketplace</span>
       <h1 className="font-display text-4xl mt-2 mb-2">Find a business</h1>
-      <p className="text-muted mb-8">Browse every business on Aptly and book a time.</p>
+      <p className="text-muted mb-8">Browse every business on Bookora and book a time.</p>
 
       <form className="flex flex-col gap-3 mb-8">
         <Input name="q" defaultValue={q} placeholder="Search by name…" />

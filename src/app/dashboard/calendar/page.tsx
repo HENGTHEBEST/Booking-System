@@ -14,16 +14,17 @@ const ACTION_TO_STATUS: Record<BookingAction, BookingStatus> = {
 export default async function CalendarPage() {
   const business = await getCurrentBusiness();
   const supabase = await createServerClient();
-  const { data: bookings } = await supabase
-    .from("bookings")
-    .select("*")
-    .eq("business_id", business!.id)
-    .gte("start_at", new Date().toISOString())
-    .neq("status", "cancelled")
-    .order("start_at");
-
-  const { data: services } = await supabase.from("services").select("*").eq("business_id", business!.id);
-  const { data: customers } = await supabase.from("customers").select("*").eq("business_id", business!.id);
+  const [{ data: bookings }, { data: services }, { data: customers }] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("*")
+      .eq("business_id", business!.id)
+      .gte("start_at", new Date().toISOString())
+      .neq("status", "cancelled")
+      .order("start_at"),
+    supabase.from("services").select("*").eq("business_id", business!.id),
+    supabase.from("customers").select("*").eq("business_id", business!.id),
+  ]);
 
   const serviceList = (services as Service[]) ?? [];
   const serviceById = new Map(serviceList.map((s) => [s.id, s]));
