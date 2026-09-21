@@ -3,9 +3,9 @@ import type { BookingStatus } from "@/lib/types/database";
 
 const styles: Record<BookingStatus, string> = {
   confirmed: "bg-ink text-white border border-ink",
-  pending: "bg-transparent text-ink border border-border",
-  completed: "bg-surface2 text-ink border border-border",
-  cancelled: "bg-transparent text-muted border border-border line-through",
+  pending: "bg-surface2 text-ink border border-border",
+  completed: "bg-bg text-muted border border-border",
+  cancelled: "bg-transparent text-muted border border-dashed border-border-strong",
   no_show: "bg-danger text-white border border-danger",
 };
 

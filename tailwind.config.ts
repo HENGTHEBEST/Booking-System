@@ -6,21 +6,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#FFFFFF",
-        surface: "#F7F7F5",
-        surface2: "#EDEDEA",
-        ink: "#0A0A0A",
-        muted: "#8A8A85",
-        border: "#3A3A38",
-        danger: "#B3261E",
+        bg: "#F9FAFB",
+        surface: "#FFFFFF",
+        surface2: "#F4F4F6",
+        ink: "#09090B",
+        muted: "#71717A",
+        placeholder: "#A1A1AA",
+        border: "#E4E4E7",
+        "border-strong": "#D4D4D8",
+        danger: "#BA1A1A",
       },
       fontFamily: {
-        display: ["var(--font-display)", "serif"],
+        display: ["var(--font-display)", "sans-serif"],
         sans: ["var(--font-sans)", "sans-serif"],
       },
       borderRadius: {
-        sm: "2px",
+        sm: "4px",
         DEFAULT: "4px",
+        md: "8px",
       },
     },
   },
