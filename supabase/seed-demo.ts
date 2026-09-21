@@ -2,19 +2,34 @@
 // Run with: npx tsx supabase/seed-demo.ts
 //
 // Populates the live Supabase project with a handful of realistic demo
-// businesses for showcasing the marketplace to a client. Each one is a
-// real row in the actual schema (real business/service/staff/booking
-// creation path — nothing is faked in the UI layer), just with sample
-// content instead of a real operator's own data. Safe to re-run: it
-// upserts by a fixed id per business/staff/service.
+// businesses for showcasing both sides of the app to a client. Each one is
+// a real row in the actual schema (real business/service/staff/customer/
+// booking creation path — nothing is faked in the UI layer), just with
+// sample content instead of a real operator's own data. Safe to re-run:
+// it checks for existing rows by name/email before inserting.
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { BookingStatus, PaymentStatus } from "@/lib/types/database";
 
-const OWNER_EMAIL = "demo-owner@aptly.local";
-const OWNER_PASSWORD = "demo-password-123";
+const DEMO_PASSWORD = "demo-password-123";
+
+interface DemoCustomer {
+  name: string;
+  email: string;
+}
+
+interface DemoBooking {
+  serviceIndex: number;
+  customerIndex: number;
+  daysFromNow: number; // negative = past
+  hour: number;
+  status: BookingStatus;
+  payment_status: PaymentStatus;
+}
 
 const BUSINESSES = [
   {
     id: "d0000000-0000-0000-0000-000000000001",
+    ownerEmail: "owner.atelier-noir@aptly.local",
     slug: "atelier-noir-grooming",
     name: "Atelier Noir Grooming Lounge",
     industry_template: "barber" as const,
@@ -33,9 +48,25 @@ const BUSINESSES = [
         photo_url: "/images/demo/staff-portrait-1.png",
       },
     ],
+    customers: [
+      { name: "David Kim", email: "david.kim@demo.local" },
+      { name: "Marcus Reed", email: "marcus.reed@demo.local" },
+      { name: "Ahmed Farouk", email: "ahmed.farouk@demo.local" },
+      { name: "Noah Bennett", email: "noah.bennett@demo.local" },
+    ],
+    bookings: [
+      { serviceIndex: 0, customerIndex: 0, daysFromNow: 0, hour: 10, status: "confirmed", payment_status: "paid" },
+      { serviceIndex: 1, customerIndex: 1, daysFromNow: 0, hour: 14, status: "pending", payment_status: "unpaid" },
+      { serviceIndex: 2, customerIndex: 2, daysFromNow: 1, hour: 11, status: "confirmed", payment_status: "deposit_paid" },
+      { serviceIndex: 0, customerIndex: 3, daysFromNow: 2, hour: 9, status: "pending", payment_status: "unpaid" },
+      { serviceIndex: 0, customerIndex: 0, daysFromNow: -3, hour: 10, status: "completed", payment_status: "paid" },
+      { serviceIndex: 1, customerIndex: 1, daysFromNow: -7, hour: 15, status: "no_show", payment_status: "unpaid" },
+      { serviceIndex: 2, customerIndex: 2, daysFromNow: -10, hour: 13, status: "completed", payment_status: "paid" },
+    ] as DemoBooking[],
   },
   {
     id: "d0000000-0000-0000-0000-000000000002",
+    ownerEmail: "owner.kanso-wellness@aptly.local",
     slug: "kanso-wellness-clinic",
     name: "Kanso Wellness Clinic",
     industry_template: "clinic" as const,
@@ -48,9 +79,20 @@ const BUSINESSES = [
     staff: [
       { name: "Dr. Sophia Chen", role: "Lead Practitioner", bio: "Board-certified, focused on integrative wellness plans." },
     ],
+    customers: [
+      { name: "Elena Rostova", email: "elena.rostova@demo.local" },
+      { name: "Priya Nair", email: "priya.nair@demo.local" },
+      { name: "Thomas Wren", email: "thomas.wren@demo.local" },
+    ],
+    bookings: [
+      { serviceIndex: 0, customerIndex: 0, daysFromNow: 0, hour: 9, status: "confirmed", payment_status: "deposit_paid" },
+      { serviceIndex: 1, customerIndex: 1, daysFromNow: 1, hour: 13, status: "pending", payment_status: "unpaid" },
+      { serviceIndex: 0, customerIndex: 2, daysFromNow: -5, hour: 10, status: "completed", payment_status: "paid" },
+    ] as DemoBooking[],
   },
   {
     id: "d0000000-0000-0000-0000-000000000003",
+    ownerEmail: "owner.lumina-studio@aptly.local",
     slug: "lumina-studio-photography",
     name: "Lumina Studio Photography",
     industry_template: "photographer" as const,
@@ -63,9 +105,18 @@ const BUSINESSES = [
     staff: [
       { name: "Claire Dubois", role: "Principal Photographer", bio: "Editorial and portrait work for a decade, published internationally." },
     ],
+    customers: [
+      { name: "Soren Kierk", email: "soren.kierk@demo.local" },
+      { name: "Amara Rhodes", email: "amara.rhodes@demo.local" },
+    ],
+    bookings: [
+      { serviceIndex: 0, customerIndex: 0, daysFromNow: 0, hour: 11, status: "confirmed", payment_status: "paid" },
+      { serviceIndex: 1, customerIndex: 1, daysFromNow: 3, hour: 10, status: "pending", payment_status: "deposit_paid" },
+    ] as DemoBooking[],
   },
   {
     id: "d0000000-0000-0000-0000-000000000004",
+    ownerEmail: "owner.apex-strategy@aptly.local",
     slug: "apex-strategy-advisory",
     name: "Apex Strategy Advisory",
     industry_template: "consultant" as const,
@@ -78,27 +129,45 @@ const BUSINESSES = [
     staff: [
       { name: "Marcus Sterling", role: "Principal Advisor", bio: "Former operator turned advisor to early-stage founders." },
     ],
+    customers: [
+      { name: "Kristin Lee", email: "kristin.lee@demo.local" },
+      { name: "Liam Vance", email: "liam.vance@demo.local" },
+    ],
+    bookings: [
+      { serviceIndex: 0, customerIndex: 0, daysFromNow: 0, hour: 15, status: "confirmed", payment_status: "paid" },
+      { serviceIndex: 1, customerIndex: 1, daysFromNow: 4, hour: 9, status: "pending", payment_status: "unpaid" },
+    ] as DemoBooking[],
   },
 ];
+
+function startOfDayIso(daysFromNow: number, hour: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + daysFromNow);
+  d.setUTCHours(hour, 0, 0, 0);
+  return d.toISOString();
+}
+
+async function ensureUser(supabase: ReturnType<typeof createAdminClient>, email: string): Promise<string> {
+  const { data: existing } = await supabase.auth.admin.listUsers();
+  const found = existing.users.find((u) => u.email === email);
+  if (found) return found.id;
+
+  const { data: created, error } = await supabase.auth.admin.createUser({
+    email,
+    password: DEMO_PASSWORD,
+    email_confirm: true,
+    user_metadata: { role: "business" },
+  });
+  if (error || !created.user) throw new Error(`Failed to create ${email}: ${error?.message}`);
+  return created.user.id;
+}
 
 async function main() {
   const supabase = createAdminClient();
 
-  const { data: existingUser } = await supabase.auth.admin.listUsers();
-  let ownerId = existingUser.users.find((u) => u.email === OWNER_EMAIL)?.id;
-
-  if (!ownerId) {
-    const { data: created, error } = await supabase.auth.admin.createUser({
-      email: OWNER_EMAIL,
-      password: OWNER_PASSWORD,
-      email_confirm: true,
-      user_metadata: { role: "business" },
-    });
-    if (error || !created.user) throw new Error(`Failed to create demo owner: ${error?.message}`);
-    ownerId = created.user.id;
-  }
-
   for (const biz of BUSINESSES) {
+    const ownerId = await ensureUser(supabase, biz.ownerEmail);
+
     const { error: bizError } = await supabase.from("businesses").upsert({
       id: biz.id,
       slug: biz.slug,
@@ -111,9 +180,10 @@ async function main() {
     });
     if (bizError) throw new Error(`Failed to seed business ${biz.slug}: ${bizError.message}`);
 
-    // No unique constraint on (business_id, name) for services/staff, so
-    // upsert-by-onConflict isn't available — check-then-insert-or-update
+    // No unique constraint on (business_id, name) for services/staff/customers,
+    // so upsert-by-onConflict isn't available — check-then-insert-or-update
     // instead, keeping this script safely re-runnable.
+    const serviceIds: string[] = [];
     for (const service of biz.services) {
       const { data: existingService } = await supabase
         .from("services")
@@ -131,11 +201,14 @@ async function main() {
       };
       if (existingService) {
         await supabase.from("services").update(payload).eq("id", existingService.id);
+        serviceIds.push(existingService.id);
       } else {
-        await supabase.from("services").insert(payload);
+        const { data: inserted } = await supabase.from("services").insert(payload).select("id").single();
+        serviceIds.push(inserted!.id);
       }
     }
 
+    const staffIds: string[] = [];
     for (const staffMember of biz.staff) {
       const { data: existingStaff } = await supabase
         .from("staff")
@@ -160,12 +233,64 @@ async function main() {
       };
       if (existingStaff) {
         await supabase.from("staff").update(payload).eq("id", existingStaff.id);
+        staffIds.push(existingStaff.id);
       } else {
-        await supabase.from("staff").insert(payload);
+        const { data: inserted } = await supabase.from("staff").insert(payload).select("id").single();
+        staffIds.push(inserted!.id);
       }
     }
 
-    console.log(`Seeded ${biz.name}`);
+    const customerIds: string[] = [];
+    for (const customer of (biz.customers as DemoCustomer[]) ?? []) {
+      const { data: existingCustomer } = await supabase
+        .from("customers")
+        .select("id")
+        .eq("business_id", biz.id)
+        .eq("email", customer.email)
+        .maybeSingle();
+
+      if (existingCustomer) {
+        customerIds.push(existingCustomer.id);
+      } else {
+        const { data: inserted } = await supabase
+          .from("customers")
+          .insert({ business_id: biz.id, name: customer.name, email: customer.email })
+          .select("id")
+          .single();
+        customerIds.push(inserted!.id);
+      }
+    }
+
+    for (const booking of (biz.bookings as DemoBooking[]) ?? []) {
+      const serviceId = serviceIds[booking.serviceIndex];
+      const customerId = customerIds[booking.customerIndex];
+      const staffId = staffIds[0];
+      const service = biz.services[booking.serviceIndex];
+      const startAt = startOfDayIso(booking.daysFromNow, booking.hour);
+      const endAt = new Date(new Date(startAt).getTime() + service.duration_minutes * 60000).toISOString();
+
+      const { data: existingBooking } = await supabase
+        .from("bookings")
+        .select("id")
+        .eq("staff_id", staffId)
+        .eq("start_at", startAt)
+        .maybeSingle();
+
+      if (!existingBooking) {
+        await supabase.from("bookings").insert({
+          business_id: biz.id,
+          service_id: serviceId,
+          staff_id: staffId,
+          customer_id: customerId,
+          start_at: startAt,
+          end_at: endAt,
+          status: booking.status,
+          payment_status: booking.payment_status,
+        });
+      }
+    }
+
+    console.log(`Seeded ${biz.name} (owner login: ${biz.ownerEmail} / ${DEMO_PASSWORD})`);
   }
 }
 
