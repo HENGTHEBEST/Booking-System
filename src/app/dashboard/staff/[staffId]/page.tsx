@@ -1,0 +1,129 @@
+import { createServerClient } from "@/lib/supabase/server";
+import { getCurrentBusiness } from "@/lib/current-business";
+import { updateStaffProfile, updateStaffDay, addBlockedDate } from "./actions";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { notFound } from "next/navigation";
+import type { Staff, Booking, Service } from "@/lib/types/database";
+
+const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+export default async function StaffDetailPage({ params }: { params: Promise<{ staffId: string }> }) {
+  const { staffId } = await params;
+  const business = await getCurrentBusiness();
+  const supabase = await createServerClient();
+
+  const { data: staffRow } = await supabase
+    .from("staff")
+    .select("*")
+    .eq("id", staffId)
+    .eq("business_id", business!.id)
+    .maybeSingle();
+  if (!staffRow) notFound();
+  const staff = staffRow as Staff;
+
+  const todayStart = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
+  const { data: upcomingBookings } = await supabase
+    .from("bookings")
+    .select("*")
+    .eq("staff_id", staffId)
+    .gte("start_at", todayStart)
+    .neq("status", "cancelled")
+    .order("start_at");
+
+  const { data: services } = await supabase.from("services").select("*").eq("business_id", business!.id);
+  const serviceById = new Map(((services as Service[] | null) ?? []).map((s) => [s.id, s]));
+
+  const bookings = (upcomingBookings as Booking[] | null) ?? [];
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todaysBookings = bookings.filter((b) => b.start_at.slice(0, 10) === todayStr);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display text-2xl">{staff.name}</h1>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="font-medium">Profile</h2>
+        <form action={updateStaffProfile.bind(null, staffId)} className="grid grid-cols-2 gap-3">
+          <Input name="name" defaultValue={staff.name} placeholder="Name" required />
+          <Input name="role" defaultValue={staff.role ?? ""} placeholder="Role" />
+          <textarea
+            name="bio"
+            defaultValue={staff.bio ?? ""}
+            placeholder="Bio (shown to customers)"
+            className="col-span-2 rounded border border-border px-3 py-2 text-sm"
+          />
+          <Button type="submit" className="col-span-2">Save profile</Button>
+        </form>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="font-medium">Weekly hours</h2>
+        {DAYS.map((day) => {
+          const hours = staff.working_hours[day];
+          return (
+            <form
+              key={day}
+              action={async (formData: FormData) => {
+                "use server";
+                await updateStaffDay(
+                  staffId,
+                  day,
+                  formData.get("enabled") === "on",
+                  String(formData.get("start") ?? "09:00"),
+                  String(formData.get("end") ?? "17:00")
+                );
+              }}
+              className="flex items-center gap-3 text-sm"
+            >
+              <span className="w-24 capitalize">{day}</span>
+              <input type="checkbox" name="enabled" defaultChecked={Boolean(hours)} />
+              <Input type="time" name="start" defaultValue={hours?.start ?? "09:00"} className="w-28" />
+              <Input type="time" name="end" defaultValue={hours?.end ?? "17:00"} className="w-28" />
+              <Button type="submit" variant="secondary">Save</Button>
+            </form>
+          );
+        })}
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="font-medium">Blocked dates</h2>
+        <div className="flex flex-wrap gap-2 text-sm">
+          {staff.days_off.map((d) => (
+            <span key={d} className="border border-border rounded px-2 py-1">{d}</span>
+          ))}
+        </div>
+        <form action={addBlockedDate.bind(null, staffId)} className="flex gap-2">
+          <Input type="date" name="date" required />
+          <Button type="submit" variant="secondary">Add blocked date</Button>
+        </form>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="font-medium">Today ({todaysBookings.length} session{todaysBookings.length === 1 ? "" : "s"})</h2>
+        <div className="flex flex-col gap-2">
+          {todaysBookings.map((b) => (
+            <div key={b.id} className="flex justify-between text-sm border border-border rounded p-2">
+              <span>{new Date(b.start_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {serviceById.get(b.service_id)?.name}</span>
+              <Badge status={b.status}>{b.status}</Badge>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="font-medium">Upcoming</h2>
+        <div className="flex flex-col gap-2">
+          {bookings.map((b) => (
+            <div key={b.id} className="flex justify-between text-sm border border-border rounded p-2">
+              <span>{new Date(b.start_at).toLocaleString()} · {serviceById.get(b.service_id)?.name}</span>
+              <Badge status={b.status}>{b.status}</Badge>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
