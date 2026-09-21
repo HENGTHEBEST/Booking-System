@@ -28,11 +28,13 @@ export function CalendarView({
   bookings,
   serviceNames,
   customerNames,
+  staffNames = {},
   onAction,
 }: {
   bookings: Booking[];
   serviceNames: Record<string, string>;
   customerNames: Record<string, string>;
+  staffNames?: Record<string, string>;
   onAction: (bookingId: string, action: BookingAction) => void;
 }) {
   const grouped = groupBookingsByDay(bookings);
@@ -55,13 +57,21 @@ export function CalendarView({
                 className="relative overflow-hidden flex items-center justify-between bg-surface border border-border rounded-md p-4"
               >
                 <div className={clsx("absolute left-0 top-0 bottom-0 w-1", ACCENT_BY_STATUS[b.status])} />
-                <div>
-                  <div className="text-sm font-medium">
-                    {new Date(b.start_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {serviceNames[b.service_id]}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-surface2 border border-border flex items-center justify-center text-xs font-semibold shrink-0">
+                    {(customerNames[b.customer_id] ?? "?").slice(0, 1).toUpperCase()}
                   </div>
-                  <div className="text-xs text-muted mt-0.5">{customerNames[b.customer_id]}</div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium truncate">
+                      {new Date(b.start_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {serviceNames[b.service_id]}
+                    </div>
+                    <div className="text-xs text-muted mt-0.5 truncate">
+                      {customerNames[b.customer_id]}
+                      {staffNames[b.staff_id] && <> · with {staffNames[b.staff_id]}</>}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <Badge status={b.status}>{b.status}</Badge>
                   <PaymentStatusToggle bookingId={b.id} initialStatus={b.payment_status} />
                   <select

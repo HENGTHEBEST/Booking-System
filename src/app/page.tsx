@@ -5,6 +5,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { AnimatedText } from "@/components/motion/AnimatedText";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { PageBackground } from "@/components/ui/PageBackground";
 
 const FEATURES = [
   {
@@ -60,9 +61,10 @@ const SCHEDULE_ROWS = [
 export default function LandingPage() {
   return (
     <main className="flex flex-col overflow-x-clip">
+      <PageBackground pattern={4} />
       <header className="sticky top-0 z-50 w-full border-b border-border bg-bg/90 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto h-20 px-6 sm:px-10 flex items-center justify-between">
-          <Image src="/images/bookora-logo.png" alt="Bookora" width={141} height={116} className="h-10 w-auto" priority />
+          <Image src="/images/bookora-logo.png" alt="Bookora" width={772} height={485} className="h-10 w-auto" priority />
 
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted font-medium">
             <a href="#features" className="hover:text-ink transition-colors">How it works</a>
@@ -254,7 +256,7 @@ export default function LandingPage() {
 
       <footer className="bg-surface2/50 border-t border-border">
         <div className="max-w-7xl mx-auto px-6 sm:px-10 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
-          <Image src="/images/bookora-logo.png" alt="Bookora" width={141} height={116} className="h-7 w-auto" />
+          <Image src="/images/bookora-logo.png" alt="Bookora" width={772} height={485} className="h-7 w-auto" />
           <p>© {new Date().getFullYear()} Bookora. All rights reserved.</p>
         </div>
       </footer>

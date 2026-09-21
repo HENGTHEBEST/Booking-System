@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { Business, IndustryTemplate, Service } from "@/lib/types/database";
 import { Reveal } from "@/components/motion/Reveal";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
+import { PageBackground } from "@/components/ui/PageBackground";
 
 const TEMPLATES: Array<{ value: IndustryTemplate | "all"; label: string }> = [
   { value: "all", label: "All types" },
@@ -43,6 +44,7 @@ export default async function MarketplacePage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
+      <PageBackground pattern={2} />
       <Reveal>
         <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">Marketplace</span>
         <h1 className="font-display text-4xl mt-2 mb-2">Find a business</h1>

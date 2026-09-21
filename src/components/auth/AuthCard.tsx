@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Reveal } from "@/components/motion/Reveal";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { PageBackground } from "@/components/ui/PageBackground";
 
 export function AuthCard({
   imageSrc,
@@ -13,6 +14,7 @@ export function AuthCard({
 }) {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-bg">
+      <PageBackground pattern={1} />
       <Reveal className="max-w-5xl w-full bg-surface rounded-md shadow-2xl border border-border overflow-hidden flex flex-col lg:flex-row min-h-[640px]">
         <ParallaxImage
           src={imageSrc}
@@ -22,7 +24,7 @@ export function AuthCard({
         />
         <div className="lg:w-[54%] w-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 py-10">
           <div className="mb-8">
-            <Image src="/images/bookora-logo.png" alt="Bookora" width={141} height={116} className="h-12 w-auto" />
+            <Image src="/images/bookora-logo.png" alt="Bookora" width={772} height={485} className="h-12 w-auto" />
           </div>
           {children}
         </div>

@@ -33,3 +33,17 @@ export function summarizeWeeklyHours(
 
   return entries.map((e) => `${DAY_LABEL[e.day]} ${e.hours.start}–${e.hours.end}`).join(", ");
 }
+
+export function totalWeeklyHours(
+  workingHours: Record<string, { start: string; end: string } | null>
+): number {
+  let total = 0;
+  for (const day of DAY_ORDER) {
+    const hours = workingHours[day];
+    if (!hours) continue;
+    const [startH, startM] = hours.start.split(":").map(Number);
+    const [endH, endM] = hours.end.split(":").map(Number);
+    total += (endH * 60 + endM - (startH * 60 + startM)) / 60;
+  }
+  return total;
+}
