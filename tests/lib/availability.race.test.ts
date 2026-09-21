@@ -10,6 +10,7 @@ describe.skip("booking creation race condition", () => {
     const payload = {
       businessSlug: "business-a",
       serviceId: process.env.TEST_SERVICE_ID,
+      staffId: process.env.TEST_STAFF_ID,
       date: "2026-09-21",
       time: "09:00",
       name: "Race Test",
