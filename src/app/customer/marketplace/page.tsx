@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/Input";
 import { clsx } from "clsx";
 import Link from "next/link";
 import type { Business, IndustryTemplate, Service } from "@/lib/types/database";
+import { Reveal } from "@/components/motion/Reveal";
+import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 
 const TEMPLATES: Array<{ value: IndustryTemplate | "all"; label: string }> = [
   { value: "all", label: "All types" },
@@ -41,9 +43,11 @@ export default async function MarketplacePage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">Marketplace</span>
-      <h1 className="font-display text-4xl mt-2 mb-2">Find a business</h1>
-      <p className="text-muted mb-8">Browse every business on Bookora and book a time.</p>
+      <Reveal>
+        <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">Marketplace</span>
+        <h1 className="font-display text-4xl mt-2 mb-2">Find a business</h1>
+        <p className="text-muted mb-8">Browse every business on Bookora and book a time.</p>
+      </Reveal>
 
       <form className="flex flex-col gap-3 mb-8">
         <Input name="q" defaultValue={q} placeholder="Search by name…" />
@@ -68,49 +72,48 @@ export default async function MarketplacePage({
 
       <p className="text-xs text-muted mb-4">{filtered.length} businesses</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {filtered.map((b, i) => {
+      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {filtered.map((b) => {
           const businessServices = servicesByBusiness.get(b.id) ?? [];
           const template = getIndustryTemplate(b.industry_template);
           return (
-            <Card
-              key={b.id}
-              className={clsx("flex flex-col gap-0 overflow-hidden p-0 hover-lift animate-fade-up", `stagger-${Math.min((i % 4) + 1, 4)}`)}
-            >
-              <div className="relative h-36 bg-surface2">
-                {b.cover_image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- arbitrary owner-provided URL
-                  <img src={b.cover_image_url} alt={b.name} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-surface2 to-border" />
-                )}
-              </div>
-              <div className="flex flex-col gap-3 p-5">
-                <div>
-                  <span className="inline-block text-[10px] uppercase tracking-wider font-semibold bg-surface2 text-muted px-2 py-0.5 rounded-full mb-2">
-                    {template.label}
-                  </span>
-                  <div className="font-display font-semibold text-lg">{b.name}</div>
+            <StaggerItem key={b.id}>
+              <Card className="flex flex-col gap-0 overflow-hidden p-0 hover-lift h-full">
+                <div className="relative h-36 bg-surface2">
+                  {b.cover_image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- arbitrary owner-provided URL
+                    <img src={b.cover_image_url} alt={b.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-surface2 to-border" />
+                  )}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {businessServices.slice(0, 3).map((s) => (
-                    <span key={s.id} className="text-[11px] bg-surface2 text-muted px-2 py-1 rounded">
-                      {s.name}
+                <div className="flex flex-col gap-3 p-5">
+                  <div>
+                    <span className="inline-block text-[10px] uppercase tracking-wider font-semibold bg-surface2 text-muted px-2 py-0.5 rounded-full mb-2">
+                      {template.label}
                     </span>
-                  ))}
+                    <div className="font-display font-semibold text-lg">{b.name}</div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {businessServices.slice(0, 3).map((s) => (
+                      <span key={s.id} className="text-[11px] bg-surface2 text-muted px-2 py-1 rounded">
+                        {s.name}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-xs text-muted">{businessServices.length} services available</span>
+                    <Link href={`/customer/shops/${b.slug}`}>
+                      <Button>View shop</Button>
+                    </Link>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-muted">{businessServices.length} services available</span>
-                  <Link href={`/customer/shops/${b.slug}`}>
-                    <Button>View shop</Button>
-                  </Link>
-                </div>
-              </div>
-            </Card>
+              </Card>
+            </StaggerItem>
           );
         })}
         {filtered.length === 0 && <p className="text-sm text-muted">No businesses match your search.</p>}
-      </div>
+      </StaggerGroup>
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import type { Service, Booking } from "@/lib/types/database";
+import { Reveal } from "@/components/motion/Reveal";
+import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 
 export default async function ServicesPage() {
   const business = await getCurrentBusiness();
@@ -40,52 +42,54 @@ export default async function ServicesPage() {
             {servicesList.length} active
           </span>
         </div>
-        <div className="flex flex-col gap-3.5">
+        <StaggerGroup className="flex flex-col gap-3.5">
           {servicesList.map((s) => (
-            <Card key={s.id} className="relative overflow-hidden flex flex-col gap-4">
-              <div className="absolute left-0 top-0 bottom-0 w-1 bg-ink" />
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-1 min-w-0">
-                  <h3 className="font-display font-semibold truncate">{s.name}</h3>
-                  {s.description && (
-                    <p className="text-sm text-muted line-clamp-1">{s.description}</p>
-                  )}
+            <StaggerItem key={s.id}>
+              <Card className="relative overflow-hidden flex flex-col gap-4 hover-lift">
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-ink" />
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <h3 className="font-display font-semibold truncate">{s.name}</h3>
+                    {s.description && (
+                      <p className="text-sm text-muted line-clamp-1">{s.description}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end shrink-0">
+                    <span className="font-display text-xl font-semibold">${(s.price_cents / 100).toFixed(2)}</span>
+                    <span className="text-xs text-muted">per session</span>
+                  </div>
                 </div>
-                <div className="flex flex-col items-end shrink-0">
-                  <span className="font-display text-xl font-semibold">${(s.price_cents / 100).toFixed(2)}</span>
-                  <span className="text-xs text-muted">per session</span>
+                <div className="grid grid-cols-3 gap-2 pt-2 bg-surface2 p-3 rounded">
+                  <div className="flex flex-col">
+                    <span className="text-[10px] text-muted uppercase tracking-wider">Duration</span>
+                    <span className="text-sm font-medium mt-0.5">{s.duration_minutes} mins</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] text-muted uppercase tracking-wider">Buffer</span>
+                    <span className="text-sm font-medium mt-0.5">{s.buffer_minutes} mins</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] text-muted uppercase tracking-wider">Deposit</span>
+                    <span className="text-sm font-medium mt-0.5">
+                      {s.deposit_cents > 0 ? `$${(s.deposit_cents / 100).toFixed(2)}` : "None"}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <div className="grid grid-cols-3 gap-2 pt-2 bg-surface2 p-3 rounded">
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-muted uppercase tracking-wider">Duration</span>
-                  <span className="text-sm font-medium mt-0.5">{s.duration_minutes} mins</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-muted uppercase tracking-wider">Buffer</span>
-                  <span className="text-sm font-medium mt-0.5">{s.buffer_minutes} mins</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-muted uppercase tracking-wider">Deposit</span>
-                  <span className="text-sm font-medium mt-0.5">
-                    {s.deposit_cents > 0 ? `$${(s.deposit_cents / 100).toFixed(2)}` : "None"}
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-xs text-muted">
+                    Booked {bookingCountByService.get(s.id) ?? 0} times this month
                   </span>
+                  <form action={deleteService.bind(null, s.id)}>
+                    <Button variant="ghost" type="submit">Remove</Button>
+                  </form>
                 </div>
-              </div>
-              <div className="flex items-center justify-between pt-1">
-                <span className="text-xs text-muted">
-                  Booked {bookingCountByService.get(s.id) ?? 0} times this month
-                </span>
-                <form action={deleteService.bind(null, s.id)}>
-                  <Button variant="ghost" type="submit">Remove</Button>
-                </form>
-              </div>
-            </Card>
+              </Card>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
 
-      <div className="col-span-12 lg:col-span-5 sticky top-20">
+      <Reveal delay={0.15} className="col-span-12 lg:col-span-5 sticky top-20">
         <Card className="flex flex-col gap-5">
           <h2 className="font-display text-lg font-semibold">Add a service</h2>
           <form action={createService} className="flex flex-col gap-4">
@@ -120,7 +124,7 @@ export default async function ServicesPage() {
             <Button type="submit" className="mt-1">Add service</Button>
           </form>
         </Card>
-      </div>
+      </Reveal>
     </div>
   );
 }
