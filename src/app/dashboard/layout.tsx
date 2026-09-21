@@ -5,7 +5,6 @@ import { createServerClient } from "@/lib/supabase/server";
 import { getIndustryTemplate } from "@/lib/industry-templates";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { SignOutButton } from "@/components/auth/SignOutButton";
-import { PageBackground } from "@/components/ui/PageBackground";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const business = await getCurrentBusiness();
@@ -26,7 +25,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-screen bg-bg">
-      <PageBackground pattern={2} side="right" opacity={0.16} />
       <aside className="fixed left-0 top-0 h-full w-64 bg-surface2 z-50 flex flex-col justify-between border-r border-border">
         <div className="flex flex-col">
           <div className="p-4 flex flex-col gap-3">

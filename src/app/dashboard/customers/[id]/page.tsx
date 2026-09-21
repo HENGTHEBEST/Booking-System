@@ -7,6 +7,7 @@ import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Booking, Service } from "@/lib/types/database";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 export default async function CustomerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,6 +40,7 @@ export default async function CustomerProfilePage({ params }: { params: Promise<
     : null;
 
   return (
+    <SectionBackground pattern={4} tint={false} opacity={0.12} className="-m-8 p-8">
     <div className="flex flex-col gap-6">
       <Link href="/dashboard/customers" className="text-xs text-muted hover:underline">
         ← Back to Customers
@@ -122,5 +124,6 @@ export default async function CustomerProfilePage({ params }: { params: Promise<
         {bookingList.length === 0 && <p className="text-sm text-muted">No bookings yet.</p>}
       </div>
     </div>
+    </SectionBackground>
   );
 }

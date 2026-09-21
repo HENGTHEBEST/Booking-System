@@ -12,7 +12,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
 
   return (
     <div className="min-h-screen">
-      <nav className="flex items-center justify-between border-b border-border px-6 py-4">
+      <nav className="sticky top-0 z-40 flex items-center justify-between border-b border-border/60 bg-cream-surface/95 backdrop-blur-xl px-6 py-4">
         <Link href="/customer/marketplace">
           <Image src="/images/bookora-logo.png" alt="Bookora" width={772} height={485} className="h-9 w-auto" />
         </Link>

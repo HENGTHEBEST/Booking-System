@@ -5,6 +5,7 @@ import { BookingWizard } from "@/components/customer/BookingWizard";
 import { pickBookableStaff } from "@/lib/bookable-staff";
 import { notFound } from "next/navigation";
 import type { Staff, ServiceStaff } from "@/lib/types/database";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 export default async function BookPage({
   params,
@@ -53,12 +54,14 @@ export default async function BookPage({
       : undefined;
 
   return (
-    <BookingWizard
-      businessSlug={businessSlug}
-      serviceId={serviceId}
-      bookableStaff={bookableStaff}
-      cancellationPolicy={business.cancellation_policy}
-      prefill={prefill}
-    />
+    <SectionBackground pattern={2} className="min-h-[calc(100vh-73px)]">
+      <BookingWizard
+        businessSlug={businessSlug}
+        serviceId={serviceId}
+        bookableStaff={bookableStaff}
+        cancellationPolicy={business.cancellation_policy}
+        prefill={prefill}
+      />
+    </SectionBackground>
   );
 }

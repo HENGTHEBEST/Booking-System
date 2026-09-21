@@ -4,6 +4,7 @@ import { CalendarView, type BookingAction } from "@/components/dashboard/Calenda
 import { Card } from "@/components/ui/Card";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 import type { Booking, BookingStatus, Service, Customer, Staff } from "@/lib/types/database";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 const ACTION_TO_STATUS: Record<BookingAction, BookingStatus> = {
   confirm: "confirmed",
@@ -63,6 +64,7 @@ export default async function CalendarPage() {
   }
 
   return (
+    <SectionBackground pattern={1} tint={false} opacity={0.12} className="-m-8 p-8">
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="font-display text-3xl font-semibold">
@@ -127,5 +129,6 @@ export default async function CalendarPage() {
         onAction={updateBookingStatus}
       />
     </div>
+    </SectionBackground>
   );
 }

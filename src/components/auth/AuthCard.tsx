@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Reveal } from "@/components/motion/Reveal";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
-import { PageBackground } from "@/components/ui/PageBackground";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 export function AuthCard({
   imageSrc,
@@ -13,9 +13,8 @@ export function AuthCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-bg">
-      <PageBackground pattern={1} />
-      <Reveal className="max-w-5xl w-full bg-surface rounded-md shadow-2xl border border-border overflow-hidden flex flex-col lg:flex-row min-h-[640px]">
+    <SectionBackground pattern={4} className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10">
+      <Reveal className="max-w-5xl w-full bg-cream-surface rounded-md shadow-2xl border border-border/60 overflow-hidden flex flex-col lg:flex-row min-h-[640px]">
         <ParallaxImage
           src={imageSrc}
           alt={imageAlt}
@@ -29,6 +28,6 @@ export function AuthCard({
           {children}
         </div>
       </Reveal>
-    </div>
+    </SectionBackground>
   );
 }

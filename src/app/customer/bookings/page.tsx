@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { clsx } from "clsx";
 import Link from "next/link";
 import type { Booking, Business, Service } from "@/lib/types/database";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 type Tab = "upcoming" | "past" | "cancelled";
 
@@ -53,7 +54,7 @@ export default async function MyBookingsPage({
     const business = businessById.get(b.business_id);
     const service = serviceById.get(b.service_id);
     return (
-      <Card key={b.id} className="flex flex-col gap-2">
+      <Card key={b.id} className="!bg-cream-surface border-border/60 flex flex-col gap-2">
         <div className="flex justify-between items-start">
           <div>
             <div className="text-xs text-muted uppercase tracking-wide">{business?.name}</div>
@@ -79,20 +80,21 @@ export default async function MyBookingsPage({
   }
 
   return (
+    <SectionBackground pattern={3} className="min-h-[calc(100vh-73px)]">
     <div className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
       <div>
         <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">My Bookings</span>
         <h1 className="font-display text-3xl mt-1">Your appointments</h1>
       </div>
 
-      <div className="flex gap-1 p-1 bg-surface2 rounded-md w-fit">
+      <div className="flex gap-1 p-1 bg-cream rounded-md w-fit">
         {tabs.map((t) => (
           <Link
             key={t.key}
             href={`?tab=${t.key}`}
             className={clsx(
               "px-4 py-2 text-sm rounded transition-colors",
-              activeTab === t.key ? "bg-surface font-semibold shadow-sm" : "text-muted hover:text-ink"
+              activeTab === t.key ? "!bg-cream-surface font-semibold shadow-sm" : "text-muted hover:text-ink"
             )}
           >
             {t.label} ({t.bookings.length})
@@ -109,5 +111,6 @@ export default async function MyBookingsPage({
         )}
       </div>
     </div>
+    </SectionBackground>
   );
 }

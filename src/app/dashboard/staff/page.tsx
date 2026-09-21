@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { Staff, Booking, Service } from "@/lib/types/database";
 import { Reveal } from "@/components/motion/Reveal";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 function Avatar({ staff }: { staff: Staff }) {
   if (staff.photo_url) {
@@ -57,6 +58,7 @@ export default async function StaffPage() {
   const totalWeeklyAvailability = staffList.reduce((sum, s) => sum + totalWeeklyHours(s.working_hours), 0);
 
   return (
+    <SectionBackground pattern={3} tint={false} opacity={0.12} className="-m-8 p-8">
     <div className="flex flex-col gap-8">
       <div>
         <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">Management</span>
@@ -149,5 +151,6 @@ export default async function StaffPage() {
         </Card>
       </Reveal>
     </div>
+    </SectionBackground>
   );
 }

@@ -9,6 +9,8 @@ const config: Config = {
         bg: "#F9FAFB",
         surface: "#FFFFFF",
         surface2: "#F4F4F6",
+        cream: "#F1E8D9",
+        "cream-surface": "#FAF5EA",
         ink: "#09090B",
         muted: "#71717A",
         placeholder: "#A1A1AA",

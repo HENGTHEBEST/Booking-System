@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import type { Service, Booking } from "@/lib/types/database";
 import { Reveal } from "@/components/motion/Reveal";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 export default async function ServicesPage() {
   const business = await getCurrentBusiness();
@@ -34,6 +35,7 @@ export default async function ServicesPage() {
   const servicesList = (services as Service[] | null) ?? [];
 
   return (
+    <SectionBackground pattern={2} tint={false} opacity={0.12} className="-m-8 p-8">
     <div className="grid grid-cols-12 gap-8 items-start">
       <div className="col-span-12 lg:col-span-7 flex flex-col gap-4">
         <div className="flex items-center gap-2">
@@ -126,5 +128,6 @@ export default async function ServicesPage() {
         </Card>
       </Reveal>
     </div>
+    </SectionBackground>
   );
 }

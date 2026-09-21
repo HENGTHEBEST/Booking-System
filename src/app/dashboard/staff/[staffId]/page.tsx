@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Staff, Booking, Service } from "@/lib/types/database";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
@@ -38,6 +39,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ st
   const todaysBookings = bookings.filter((b) => b.start_at.slice(0, 10) === todayStr);
 
   return (
+    <SectionBackground pattern={3} tint={false} opacity={0.12} className="-m-8 p-8">
     <div className="flex flex-col gap-6">
       <div>
         <Link href="/dashboard/staff" className="text-xs text-muted hover:underline">
@@ -149,5 +151,6 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ st
         </div>
       </div>
     </div>
+    </SectionBackground>
   );
 }

@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { Service, Staff } from "@/lib/types/database";
 import { Reveal } from "@/components/motion/Reveal";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
-import { PageBackground } from "@/components/ui/PageBackground";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 export default async function ShopPage({ params }: { params: Promise<{ businessSlug: string }> }) {
   const { businessSlug } = await params;
@@ -21,8 +21,8 @@ export default async function ShopPage({ params }: { params: Promise<{ businessS
   const template = getIndustryTemplate(business.industry_template);
 
   return (
+    <SectionBackground pattern={3} className="min-h-[calc(100vh-73px)]">
     <main className="mx-auto max-w-2xl px-4 pb-16">
-      <PageBackground pattern={3} />
       <Reveal className="relative h-56 -mx-4 sm:mx-0 sm:rounded-md overflow-hidden bg-surface2 mb-6">
         {business.cover_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element -- arbitrary owner-provided URL
@@ -45,7 +45,7 @@ export default async function ShopPage({ params }: { params: Promise<{ businessS
         </Link>
         <p className="text-muted mt-3 mb-4">Choose a {template.bookingNoun.toLowerCase()} to get started</p>
         {business.cancellation_policy && (
-          <p className="text-sm text-muted border border-border rounded p-3 mb-6">
+          <p className="text-sm text-muted bg-cream-surface/80 border border-border/60 rounded p-3 mb-6">
             {business.cancellation_policy}
           </p>
         )}
@@ -79,7 +79,7 @@ export default async function ShopPage({ params }: { params: Promise<{ businessS
         <StaggerGroup className="flex flex-col gap-3">
           {(services as Service[] | null)?.map((s) => (
             <StaggerItem key={s.id}>
-              <Card className="flex justify-between items-center hover-lift">
+              <Card className="!bg-cream-surface border-border/60 flex justify-between items-center hover-lift">
                 <div>
                   <div className="font-medium">{s.name}</div>
                   {s.description && <div className="text-sm text-muted">{s.description}</div>}
@@ -94,5 +94,6 @@ export default async function ShopPage({ params }: { params: Promise<{ businessS
         </StaggerGroup>
       </Reveal>
     </main>
+    </SectionBackground>
   );
 }

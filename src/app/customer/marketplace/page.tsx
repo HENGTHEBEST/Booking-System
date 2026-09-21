@@ -9,7 +9,7 @@ import Link from "next/link";
 import type { Business, IndustryTemplate, Service } from "@/lib/types/database";
 import { Reveal } from "@/components/motion/Reveal";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
-import { PageBackground } from "@/components/ui/PageBackground";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 const TEMPLATES: Array<{ value: IndustryTemplate | "all"; label: string }> = [
   { value: "all", label: "All types" },
@@ -43,8 +43,8 @@ export default async function MarketplacePage({
   );
 
   return (
+    <SectionBackground pattern={2} className="min-h-[calc(100vh-73px)]">
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <PageBackground pattern={2} />
       <Reveal>
         <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">Marketplace</span>
         <h1 className="font-display text-4xl mt-2 mb-2">Find a business</h1>
@@ -62,7 +62,7 @@ export default async function MarketplacePage({
                 "text-xs px-3 py-1.5 rounded-full border font-medium transition-colors",
                 type === t.value
                   ? "bg-ink text-white border-ink"
-                  : "bg-surface text-muted border-border hover:text-ink"
+                  : "!bg-cream-surface text-muted border-border/60 hover:text-ink"
               )}
             >
               {t.label}
@@ -80,25 +80,25 @@ export default async function MarketplacePage({
           const template = getIndustryTemplate(b.industry_template);
           return (
             <StaggerItem key={b.id}>
-              <Card className="flex flex-col gap-0 overflow-hidden p-0 hover-lift h-full">
-                <div className="relative h-36 bg-surface2">
+              <Card className="!bg-cream-surface border-border/60 flex flex-col gap-0 overflow-hidden p-0 hover-lift h-full">
+                <div className="relative h-36 bg-cream">
                   {b.cover_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element -- arbitrary owner-provided URL
                     <img src={b.cover_image_url} alt={b.name} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-surface2 to-border" />
+                    <div className="w-full h-full bg-gradient-to-br from-cream to-border" />
                   )}
                 </div>
                 <div className="flex flex-col gap-3 p-5">
                   <div>
-                    <span className="inline-block text-[10px] uppercase tracking-wider font-semibold bg-surface2 text-muted px-2 py-0.5 rounded-full mb-2">
+                    <span className="inline-block text-[10px] uppercase tracking-wider font-semibold bg-cream text-muted px-2 py-0.5 rounded-full mb-2">
                       {template.label}
                     </span>
                     <div className="font-display font-semibold text-lg">{b.name}</div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {businessServices.slice(0, 3).map((s) => (
-                      <span key={s.id} className="text-[11px] bg-surface2 text-muted px-2 py-1 rounded">
+                      <span key={s.id} className="text-[11px] bg-cream text-muted px-2 py-1 rounded">
                         {s.name}
                       </span>
                     ))}
@@ -117,5 +117,6 @@ export default async function MarketplacePage({
         {filtered.length === 0 && <p className="text-sm text-muted">No businesses match your search.</p>}
       </StaggerGroup>
     </div>
+    </SectionBackground>
   );
 }
