@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import type { Service } from "@/lib/types/database";
+import type { Service, Staff } from "@/lib/types/database";
 
 export default async function ShopPage({ params }: { params: Promise<{ businessSlug: string }> }) {
   const { businessSlug } = await params;
@@ -12,22 +12,57 @@ export default async function ShopPage({ params }: { params: Promise<{ businessS
   const { data: business } = await supabase.from("businesses").select("*").eq("slug", businessSlug).maybeSingle();
   if (!business) notFound();
   const { data: services } = await supabase.from("services").select("*").eq("business_id", business.id);
+  const { data: staff } = await supabase.from("staff").select("*").eq("business_id", business.id);
   const template = getIndustryTemplate(business.industry_template);
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-16">
-      <h1 className="font-display text-4xl mb-2">{business.name}</h1>
+      <Link href="/customer/marketplace" className="text-xs text-muted hover:underline">
+        ← Marketplace
+      </Link>
+      <span className="block text-[11px] uppercase tracking-widest text-muted font-semibold mt-3">
+        {template.label}
+      </span>
+      <h1 className="font-display text-4xl mt-1 mb-2">{business.name}</h1>
       <p className="text-muted mb-4">Choose a {template.bookingNoun.toLowerCase()} to get started</p>
       {business.cancellation_policy && (
-        <p className="text-sm text-muted border border-border rounded p-3 mb-8">
+        <p className="text-sm text-muted border border-border rounded p-3 mb-6">
           {business.cancellation_policy}
         </p>
       )}
+
+      {((staff as Staff[] | null) ?? []).length > 0 && (
+        <div className="flex items-center gap-2 mb-8">
+          <span className="text-xs text-muted uppercase tracking-wider font-semibold">Staff</span>
+          <div className="flex -space-x-2">
+            {((staff as Staff[] | null) ?? []).slice(0, 5).map((s) =>
+              s.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- arbitrary owner-provided URL
+                <img
+                  key={s.id}
+                  src={s.photo_url}
+                  alt={s.name}
+                  className="w-8 h-8 rounded-full object-cover ring-2 ring-surface"
+                />
+              ) : (
+                <div
+                  key={s.id}
+                  className="w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center text-xs font-semibold ring-2 ring-surface"
+                >
+                  {s.name.slice(0, 1).toUpperCase()}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3">
         {(services as Service[] | null)?.map((s) => (
           <Card key={s.id} className="flex justify-between items-center">
             <div>
               <div className="font-medium">{s.name}</div>
+              {s.description && <div className="text-sm text-muted">{s.description}</div>}
               <div className="text-sm text-muted">{s.duration_minutes} min · ${(s.price_cents / 100).toFixed(2)}</div>
             </div>
             <Link href={`/customer/shops/${businessSlug}/book?serviceId=${s.id}`}>

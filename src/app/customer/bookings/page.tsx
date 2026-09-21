@@ -4,10 +4,20 @@ import { cancelMyBooking } from "./actions";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { clsx } from "clsx";
 import Link from "next/link";
 import type { Booking, Business, Service } from "@/lib/types/database";
 
-export default async function MyBookingsPage() {
+type Tab = "upcoming" | "past" | "cancelled";
+
+export default async function MyBookingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab: tabParam } = await searchParams;
+  const activeTab: Tab = tabParam === "past" || tabParam === "cancelled" ? tabParam : "upcoming";
+
   const supabase = await createServerClient();
 
   // RLS ("customers read own rows") scopes this to the caller's own
@@ -28,6 +38,12 @@ export default async function MyBookingsPage() {
   const serviceById = new Map(((services as Service[] | null) ?? []).map((s) => [s.id, s]));
 
   const { upcoming, past, cancelled } = splitBookingsByTab((bookings as Booking[] | null) ?? [], new Date());
+  const tabs: Array<{ key: Tab; label: string; bookings: Booking[] }> = [
+    { key: "upcoming", label: "Upcoming", bookings: upcoming },
+    { key: "past", label: "Past", bookings: past },
+    { key: "cancelled", label: "Cancelled", bookings: cancelled },
+  ];
+  const activeBookings = tabs.find((t) => t.key === activeTab)!.bookings;
 
   function BookingRow({ b }: { b: Booking }) {
     const business = businessById.get(b.business_id);
@@ -36,13 +52,13 @@ export default async function MyBookingsPage() {
       <Card key={b.id} className="flex flex-col gap-2">
         <div className="flex justify-between items-start">
           <div>
-            <div className="text-xs text-muted uppercase">{business?.name}</div>
+            <div className="text-xs text-muted uppercase tracking-wide">{business?.name}</div>
             <div className="font-medium">{service?.name}</div>
           </div>
           <Badge status={b.status}>{b.status}</Badge>
         </div>
         <div className="text-sm text-muted">{new Date(b.start_at).toLocaleString()}</div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 pt-1">
           {b.status !== "cancelled" && new Date(b.start_at) >= new Date() && (
             <form action={cancelMyBooking.bind(null, b.id)}>
               <Button variant="secondary" type="submit">Cancel</Button>
@@ -59,20 +75,35 @@ export default async function MyBookingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-8">
-      <h1 className="font-display text-3xl">My Bookings</h1>
-      <section>
-        <h2 className="font-medium mb-3">Upcoming ({upcoming.length})</h2>
-        <div className="flex flex-col gap-3">{upcoming.map((b) => <BookingRow key={b.id} b={b} />)}</div>
-      </section>
-      <section>
-        <h2 className="font-medium mb-3">Past ({past.length})</h2>
-        <div className="flex flex-col gap-3">{past.map((b) => <BookingRow key={b.id} b={b} />)}</div>
-      </section>
-      <section>
-        <h2 className="font-medium mb-3">Cancelled ({cancelled.length})</h2>
-        <div className="flex flex-col gap-3">{cancelled.map((b) => <BookingRow key={b.id} b={b} />)}</div>
-      </section>
+    <div className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
+      <div>
+        <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">My Bookings</span>
+        <h1 className="font-display text-3xl mt-1">Your appointments</h1>
+      </div>
+
+      <div className="flex gap-1 p-1 bg-surface2 rounded-md w-fit">
+        {tabs.map((t) => (
+          <Link
+            key={t.key}
+            href={`?tab=${t.key}`}
+            className={clsx(
+              "px-4 py-2 text-sm rounded transition-colors",
+              activeTab === t.key ? "bg-surface font-semibold shadow-sm" : "text-muted hover:text-ink"
+            )}
+          >
+            {t.label} ({t.bookings.length})
+          </Link>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {activeBookings.map((b) => (
+          <BookingRow key={b.id} b={b} />
+        ))}
+        {activeBookings.length === 0 && (
+          <p className="text-sm text-muted">Nothing here yet.</p>
+        )}
+      </div>
     </div>
   );
 }

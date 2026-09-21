@@ -13,17 +13,29 @@ export default async function CustomersPage() {
     .eq("business_id", business!.id)
     .order("created_at", { ascending: false });
 
+  const customerList = (customers as Customer[] | null) ?? [];
+
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-display text-2xl">Customers</h1>
-      {(customers as Customer[] | null)?.map((c) => (
-        <Link key={c.id} href={`/dashboard/customers/${c.id}`}>
-          <Card className="hover:bg-surface">
-            <div className="font-medium">{c.name}</div>
-            <div className="text-sm text-muted">{c.email}</div>
-          </Card>
-        </Link>
-      ))}
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display text-2xl font-semibold">Customers</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {customerList.map((c) => (
+          <Link key={c.id} href={`/dashboard/customers/${c.id}`}>
+            <Card className="hover:border-border-strong transition-colors flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                {c.name.slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="font-medium truncate">{c.name}</div>
+                <div className="text-sm text-muted truncate">{c.email}</div>
+              </div>
+            </Card>
+          </Link>
+        ))}
+        {customerList.length === 0 && (
+          <p className="text-sm text-muted">No customers yet — they&apos;ll show up here after their first booking.</p>
+        )}
+      </div>
     </div>
   );
 }
