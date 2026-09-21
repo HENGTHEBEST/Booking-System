@@ -1,6 +1,6 @@
 import { customerLogin } from "./actions";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { Button } from "@/components/ui/Button";
+import { AuthForm } from "@/components/auth/AuthForm";
 import { Input } from "@/components/ui/Input";
 import Link from "next/link";
 
@@ -13,7 +13,7 @@ export default function CustomerLoginPage() {
         </h1>
         <p className="text-sm text-muted mt-1.5">Sign in to book and manage your appointments.</p>
       </div>
-      <form action={customerLogin} className="flex flex-col gap-4">
+      <AuthForm action={customerLogin} submitLabel="Sign in">
         <div>
           <label className="block text-xs font-semibold text-ink tracking-wide mb-1.5">Email</label>
           <Input name="email" type="email" placeholder="you@example.com" required />
@@ -22,8 +22,7 @@ export default function CustomerLoginPage() {
           <label className="block text-xs font-semibold text-ink tracking-wide mb-1.5">Password</label>
           <Input name="password" type="password" placeholder="••••••••" required />
         </div>
-        <Button type="submit" className="mt-2">Sign in</Button>
-      </form>
+      </AuthForm>
       <p className="text-center text-xs text-muted mt-6">
         Don&apos;t have an account?{" "}
         <Link href="/customer/signup" className="font-semibold text-ink hover:underline">

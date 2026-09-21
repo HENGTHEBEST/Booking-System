@@ -1,6 +1,6 @@
 import { createBusiness } from "./actions";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { Button } from "@/components/ui/Button";
+import { AuthForm } from "@/components/auth/AuthForm";
 import { Input } from "@/components/ui/Input";
 import Link from "next/link";
 
@@ -20,7 +20,7 @@ export default function SignupPage() {
         </h1>
         <p className="text-sm text-muted mt-1">Set up your business and start taking bookings.</p>
       </div>
-      <form action={createBusiness} className="flex flex-col gap-3.5">
+      <AuthForm action={createBusiness} submitLabel="Create studio account">
         <div>
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1">
             Studio or brand name
@@ -55,8 +55,7 @@ export default function SignupPage() {
           </label>
           <Input name="password" type="password" placeholder="Minimum 8 characters" required minLength={8} />
         </div>
-        <Button type="submit" className="mt-2">Create studio account</Button>
-      </form>
+      </AuthForm>
       <p className="text-xs text-muted text-center mt-6">
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-ink hover:underline">

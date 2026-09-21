@@ -33,7 +33,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 w-full border-b border-border bg-bg/90 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto h-20 px-6 sm:px-10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded bg-ink flex items-center justify-center text-white font-display font-bold text-sm">A</div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- next/image blocks SVG optimization by default */}
+            <img src="/images/aptly-logo.svg" alt="Aptly" width={32} height={32} className="rounded" />
             <span className="font-display font-bold text-xl tracking-tight">Aptly</span>
           </div>
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted font-medium">
@@ -211,7 +212,8 @@ export default function LandingPage() {
       <footer className="bg-surface2/50 border-t border-border">
         <div className="max-w-7xl mx-auto px-6 sm:px-10 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded bg-ink flex items-center justify-center text-white font-display font-bold text-xs">A</div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- next/image blocks SVG optimization by default */}
+            <img src="/images/aptly-logo.svg" alt="Aptly" width={24} height={24} className="rounded" />
             <span className="font-semibold text-ink">Aptly</span>
           </div>
           <p>© {new Date().getFullYear()} Aptly. All rights reserved.</p>

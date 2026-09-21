@@ -5,8 +5,12 @@ import { getIndustryTemplate } from "@/lib/industry-templates";
 import { slugify } from "@/lib/slug";
 import type { IndustryTemplate } from "@/lib/types/database";
 import { redirect } from "next/navigation";
+import type { AuthActionState } from "@/components/auth/AuthForm";
 
-export async function createBusiness(formData: FormData): Promise<void> {
+export async function createBusiness(
+  _prevState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
   const name = String(formData.get("name") ?? "");
   const industry_template = String(formData.get("industry_template") ?? "") as IndustryTemplate;
   const email = String(formData.get("email") ?? "");
@@ -18,7 +22,7 @@ export async function createBusiness(formData: FormData): Promise<void> {
     password,
   });
   if (signUpError || !signUpData.user) {
-    throw new Error(signUpError?.message ?? "Sign-up failed");
+    return { error: signUpError?.message ?? "Sign-up failed" };
   }
 
   const baseSlug = slugify(name);
@@ -45,7 +49,7 @@ export async function createBusiness(formData: FormData): Promise<void> {
     .select()
     .single();
   if (businessError || !business) {
-    throw new Error(businessError?.message ?? "Could not create business");
+    return { error: businessError?.message ?? "Could not create business" };
   }
 
   const template = getIndustryTemplate(industry_template);
