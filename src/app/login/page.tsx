@@ -11,14 +11,14 @@ export default function LoginPage() {
         <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-ink">
           Welcome back
         </h1>
-        <p className="text-sm text-muted mt-1.5">Sign in to manage your appointments and calendar.</p>
+        <p className="text-sm text-muted mt-1.5">Sign in to manage your appointments, calendar, or bookings.</p>
       </div>
       <AuthForm action={login} submitLabel="Sign in">
         <div>
           <label className="block text-xs font-semibold text-ink tracking-wide mb-1.5">
-            Work email
+            Email
           </label>
-          <Input name="email" type="email" placeholder="you@yourbusiness.com" required />
+          <Input name="email" type="email" placeholder="you@example.com" required />
         </div>
         <div>
           <label className="block text-xs font-semibold text-ink tracking-wide mb-1.5">

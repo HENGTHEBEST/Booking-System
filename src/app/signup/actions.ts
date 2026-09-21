@@ -7,19 +7,33 @@ import type { IndustryTemplate } from "@/lib/types/database";
 import { redirect } from "next/navigation";
 import type { AuthActionState } from "@/components/auth/AuthForm";
 
-export async function createBusiness(
+export async function createAccount(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
+  const role = String(formData.get("role") ?? "business");
   const name = String(formData.get("name") ?? "");
-  const industry_template = String(formData.get("industry_template") ?? "") as IndustryTemplate;
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
 
   const supabase = await createServerClient();
+
+  if (role === "customer") {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { role: "customer", name } },
+    });
+    if (error) return { error: error.message };
+    redirect("/customer/marketplace");
+  }
+
+  const industry_template = String(formData.get("industry_template") ?? "") as IndustryTemplate;
+
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
+    options: { data: { role: "business" } },
   });
   if (signUpError || !signUpData.user) {
     return { error: signUpError?.message ?? "Sign-up failed" };
@@ -62,5 +76,5 @@ export async function createBusiness(
     }))
   );
 
-  redirect(`/dashboard`);
+  redirect("/dashboard");
 }

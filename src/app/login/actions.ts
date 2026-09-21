@@ -10,7 +10,11 @@ export async function login(
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   const supabase = await createServerClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message };
+
+  if (data.user?.user_metadata?.role === "customer") {
+    redirect("/customer/marketplace");
+  }
   redirect("/dashboard");
 }

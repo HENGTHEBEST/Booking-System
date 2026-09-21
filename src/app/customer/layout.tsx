@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentCustomer } from "@/lib/current-customer";
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createServerClient();
+  const { data: userData } = await supabase.auth.getUser();
   const customer = await getCurrentCustomer();
+  const displayName = customer?.name ?? (userData.user?.user_metadata?.name as string | undefined);
 
   return (
     <div className="min-h-screen">
@@ -16,10 +20,10 @@ export default async function CustomerLayout({ children }: { children: React.Rea
           <Link href="/customer/marketplace" className="hover:underline">Marketplace</Link>
           <Link href="/customer/bookings" className="hover:underline">My Bookings</Link>
           <Link href="/customer/account" className="hover:underline">Account</Link>
-          {customer ? (
-            <span className="text-muted">{customer.name}</span>
+          {userData.user ? (
+            <span className="text-muted">{displayName ?? "Account"}</span>
           ) : (
-            <Link href="/customer/login" className="hover:underline">Log in</Link>
+            <Link href="/login" className="hover:underline">Log in</Link>
           )}
         </div>
       </nav>

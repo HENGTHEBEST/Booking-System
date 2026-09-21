@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentCustomer } from "@/lib/current-customer";
 import { BookingWizard, pickBookableStaff } from "@/components/customer/BookingWizard";
 import { notFound } from "next/navigation";
@@ -28,13 +29,28 @@ export default async function BookPage({
 
   const customer = await getCurrentCustomer();
 
+  // A customer's first-ever booking has no per-business `customers` row yet
+  // (that's only created here, at booking time), so fall back to their auth
+  // account's own email/metadata for prefill.
+  const sessionClient = await createServerClient();
+  const { data: userData } = await sessionClient.auth.getUser();
+  const prefill = customer
+    ? { name: customer.name, email: customer.email, phone: customer.phone ?? "" }
+    : userData.user
+      ? {
+          name: (userData.user.user_metadata?.name as string | undefined) ?? "",
+          email: userData.user.email ?? "",
+          phone: (userData.user.user_metadata?.phone as string | undefined) ?? "",
+        }
+      : undefined;
+
   return (
     <BookingWizard
       businessSlug={businessSlug}
       serviceId={serviceId}
       bookableStaff={bookableStaff}
       cancellationPolicy={business.cancellation_policy}
-      prefill={customer ? { name: customer.name, email: customer.email, phone: customer.phone ?? "" } : undefined}
+      prefill={prefill}
     />
   );
 }
