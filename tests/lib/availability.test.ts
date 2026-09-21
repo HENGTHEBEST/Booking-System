@@ -10,6 +10,7 @@ function makeStaff(overrides: Partial<Staff> = {}): Staff {
     name: "Alex",
     role: null,
     photo_url: null,
+    bio: null,
     working_hours: { monday: { start: "09:00", end: "12:00" } },
     breaks: [],
     days_off: [],

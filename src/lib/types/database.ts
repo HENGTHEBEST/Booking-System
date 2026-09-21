@@ -30,6 +30,7 @@ export type Staff = {
   name: string;
   role: string | null;
   photo_url: string | null;
+  bio: string | null;
   working_hours: Record<string, { start: string; end: string } | null>;
   breaks: Array<{ day: string; start: string; end: string }>;
   days_off: string[];
@@ -71,6 +72,7 @@ export type Customer = {
   phone: string | null;
   notes: string | null;
   custom_fields: Record<string, string>;
+  user_id: string | null;
   created_at: string;
 }
 
@@ -137,6 +139,7 @@ export type Database = {
           | "user_id"
           | "role"
           | "photo_url"
+          | "bio"
           | "working_hours"
           | "breaks"
           | "days_off"
@@ -153,7 +156,10 @@ export type Database = {
       >;
       service_staff: Table<ServiceStaff, ServiceStaff>;
       service_addons: Table<ServiceAddon, WithDefaults<ServiceAddon, "id" | "price_cents">>;
-      customers: Table<Customer, WithDefaults<Customer, "id" | "created_at" | "phone" | "notes" | "custom_fields">>;
+      customers: Table<
+        Customer,
+        WithDefaults<Customer, "id" | "created_at" | "phone" | "notes" | "custom_fields" | "user_id">
+      >;
       bookings: Table<Booking, WithDefaults<Booking, "id" | "created_at" | "status" | "payment_status" | "notes">>;
       booking_addons: Table<BookingAddon, BookingAddon>;
       notifications_log: Table<NotificationLog, WithDefaults<NotificationLog, "id" | "sent_at" | "status">>;
