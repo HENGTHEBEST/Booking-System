@@ -5,7 +5,7 @@ import type { Business } from "@/lib/types/database";
 function makeBusiness(overrides: Partial<Business>): Business {
   return {
     id: "b1", slug: "b1", name: "Joe's Barbershop", industry_template: "barber",
-    logo_url: null, timezone: "UTC", opening_hours: {}, booking_policy: null,
+    logo_url: null, cover_image_url: null, timezone: "UTC", opening_hours: {}, booking_policy: null,
     cancellation_policy: null, owner_user_id: "u1", created_at: "2026-01-01",
     ...overrides,
   };

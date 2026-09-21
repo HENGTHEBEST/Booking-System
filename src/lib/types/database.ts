@@ -15,6 +15,7 @@ export type Business = {
   name: string;
   industry_template: IndustryTemplate;
   logo_url: string | null;
+  cover_image_url: string | null;
   timezone: string;
   opening_hours: Record<string, { start: string; end: string } | null>;
   booking_policy: string | null;
@@ -127,7 +128,14 @@ export type Database = {
         Business,
         WithDefaults<
           Business,
-          "id" | "created_at" | "logo_url" | "timezone" | "opening_hours" | "booking_policy" | "cancellation_policy"
+          | "id"
+          | "created_at"
+          | "logo_url"
+          | "cover_image_url"
+          | "timezone"
+          | "opening_hours"
+          | "booking_policy"
+          | "cancellation_policy"
         >
       >;
       staff: Table<

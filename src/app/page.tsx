@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
+import { clsx } from "clsx";
 
 const FEATURES = [
   {
@@ -21,10 +22,30 @@ const FEATURES = [
 ];
 
 const VERTICALS = [
-  { tag: "Grooming", title: "Barber & Salon", body: "Multi-chair scheduling with per-staff hours and buffer times between appointments." },
-  { tag: "Health", title: "Clinic", body: "Track cancellation policies and keep client history organized per visit." },
-  { tag: "Studio", title: "Photography Studio", body: "Session-based bookings with staff-specific availability and portfolio-style shop pages." },
-  { tag: "Advisory", title: "Consulting & Advisory", body: "Meeting-based scheduling for one-on-one client work." },
+  {
+    tag: "Grooming",
+    title: "Barber & Salon",
+    body: "Multi-chair scheduling with per-staff hours and buffer times between appointments.",
+    image: "/images/demo/barbershop.png",
+  },
+  {
+    tag: "Health",
+    title: "Clinic",
+    body: "Track cancellation policies and keep client history organized per visit.",
+    image: "/images/demo/wellness-clinic.png",
+  },
+  {
+    tag: "Studio",
+    title: "Photography Studio",
+    body: "Session-based bookings with staff-specific availability and portfolio-style shop pages.",
+    image: "/images/demo/photo-studio.png",
+  },
+  {
+    tag: "Advisory",
+    title: "Consulting & Advisory",
+    body: "Meeting-based scheduling for one-on-one client work.",
+    image: "/images/demo/consulting-office.png",
+  },
 ];
 
 export default function LandingPage() {
@@ -42,7 +63,7 @@ export default function LandingPage() {
             <a href="#verticals" className="hover:text-ink transition-colors">Who it&apos;s for</a>
           </nav>
           <div className="flex items-center gap-4">
-            <Link href="/login" className="hidden sm:inline text-sm text-ink hover:text-muted font-medium">Sign in</Link>
+            <Link href="/login" className="hidden sm:inline text-sm text-ink hover:text-muted font-medium transition-colors">Sign in</Link>
             <Link href="/signup">
               <Button>Get started</Button>
             </Link>
@@ -53,14 +74,14 @@ export default function LandingPage() {
       <section className="relative py-16 lg:py-24 px-6 sm:px-10 border-b border-border">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 space-y-8">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12]">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12] animate-fade-up">
               Effortless appointments for independent businesses.
             </h1>
-            <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl animate-fade-up stagger-1">
               Barbers, clinics, photographers, and consultants get a booking page customers can find on Aptly.
               Owners run their whole schedule from one dashboard.
             </p>
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-4 pt-2 animate-fade-up stagger-2">
               <Link href="/signup">
                 <Button>For businesses</Button>
               </Link>
@@ -69,7 +90,7 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className="lg:col-span-6 relative">
+          <div className="lg:col-span-6 relative animate-fade-in stagger-2">
             <div className="relative rounded-md overflow-hidden shadow-2xl border border-border aspect-[4/3] bg-surface2">
               <Image src="/images/landing-hero.jpg" alt="A studio interior" fill className="object-cover" priority />
             </div>
@@ -86,8 +107,14 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {FEATURES.map((f) => (
-              <div key={f.step} className="p-8 rounded-md bg-surface border border-border flex flex-col justify-between hover:border-border-strong transition-colors">
+            {FEATURES.map((f, i) => (
+              <div
+                key={f.step}
+                className={clsx(
+                  "p-8 rounded-md bg-surface border border-border flex flex-col justify-between hover-lift animate-fade-up",
+                  `stagger-${i + 1}`
+                )}
+              >
                 <div className="space-y-4">
                   <span className="font-display text-2xl text-muted font-light">{f.step}</span>
                   <h3 className="font-display text-xl font-medium">{f.title}</h3>
@@ -108,8 +135,22 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {VERTICALS.map((v) => (
-              <div key={v.title} className="rounded-md overflow-hidden bg-surface border border-border flex flex-col">
+            {VERTICALS.map((v, i) => (
+              <div
+                key={v.title}
+                className={clsx(
+                  "group rounded-md overflow-hidden bg-surface border border-border flex flex-col hover-lift animate-fade-up",
+                  `stagger-${i + 1}`
+                )}
+              >
+                <div className="relative h-36 overflow-hidden">
+                  <Image
+                    src={v.image}
+                    alt={v.title}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                </div>
                 <div className="p-6">
                   <span className="inline-block px-2.5 py-1 rounded-full bg-surface2 text-[10px] uppercase font-semibold mb-3">{v.tag}</span>
                   <h3 className="font-display text-lg font-medium mb-2">{v.title}</h3>
@@ -123,7 +164,7 @@ export default function LandingPage() {
 
       <section className="py-20 px-6 sm:px-10 border-b border-border">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-6 animate-fade-up">
             <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">No double bookings</span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.18]">
               Your calendar, kept honest.
@@ -153,7 +194,7 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-          <div className="lg:col-span-6 bg-surface2 rounded-md p-6 sm:p-8 border border-border">
+          <div className="lg:col-span-6 bg-surface2 rounded-md p-6 sm:p-8 border border-border animate-fade-up stagger-2">
             <div className="flex items-center justify-between border-b border-border pb-4 mb-5">
               <h4 className="font-medium text-xs uppercase tracking-wider">Today&apos;s schedule</h4>
             </div>
@@ -185,7 +226,7 @@ export default function LandingPage() {
       </section>
 
       <section className="bg-ink text-white py-20 px-6 sm:px-10">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
+        <div className="max-w-4xl mx-auto text-center space-y-6 animate-fade-up">
           <h2 className="font-display text-3xl sm:text-5xl leading-[1.12]">
             Set up your booking page today.
           </h2>
@@ -195,13 +236,13 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               href="/signup"
-              className="rounded px-4 py-2 text-sm font-medium transition-colors bg-white text-ink hover:bg-white/90"
+              className="rounded px-4 py-2 text-sm font-medium transition-all hover:scale-105 bg-white text-ink hover:bg-white/90"
             >
               For businesses
             </Link>
             <Link
               href="/customer/signup"
-              className="rounded px-4 py-2 text-sm font-medium transition-colors border border-white/30 text-white hover:bg-white/10"
+              className="rounded px-4 py-2 text-sm font-medium transition-all hover:scale-105 border border-white/30 text-white hover:bg-white/10"
             >
               Book an appointment
             </Link>
