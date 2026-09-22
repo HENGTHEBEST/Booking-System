@@ -14,6 +14,7 @@ const config: Config = {
       },
       fontFamily: {
         serif: ["var(--font-editorial-serif)", "serif"],
+        display: ["var(--font-display-sans)", "sans-serif"],
       },
     },
   },

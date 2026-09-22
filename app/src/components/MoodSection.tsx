@@ -25,13 +25,13 @@ const CATEGORIES = [
   {
     name: "Experiences",
     subtitle: "Activities · Entertainment · Lifestyle",
-    gradient: "from-stone-200 via-rose-100/60 to-stone-400",
+    image: "/categories/experiences.webp",
   },
 ];
 
 export default function MoodSection() {
   return (
-    <section className="bg-[#FAF6EF] px-6 py-24 sm:py-32">
+    <section id="mood" className="bg-[#FAF6EF] px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <h2 className="text-center font-serif text-3xl text-stone-900 sm:text-5xl">
           What are you in the mood for?
@@ -45,19 +45,13 @@ export default function MoodSection() {
               className="group flex flex-col transition-transform duration-500 ease-out hover:-translate-y-1"
             >
               <div className="aspect-[3/4] w-full overflow-hidden rounded-sm bg-stone-200">
-                {category.image ? (
-                  <Image
-                    src={category.image}
-                    alt={category.name}
-                    width={480}
-                    height={640}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div
-                    className={`h-full w-full bg-gradient-to-br transition-transform duration-700 ease-out group-hover:scale-[1.03] ${category.gradient}`}
-                  />
-                )}
+                <Image
+                  src={category.image}
+                  alt={category.name}
+                  width={480}
+                  height={640}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
               </div>
 
               <div className="mt-5">
