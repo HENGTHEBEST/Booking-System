@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
+import { createAccount } from "@/app/signup/actions";
 
-type Role = "business" | "patron";
+type Role = "business" | "customer";
 
 function GoogleIcon() {
   return (
@@ -29,15 +31,42 @@ function GoogleIcon() {
   );
 }
 
+function SubmitButton({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="group flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white shadow-md transition-all duration-150 hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <span>{pending ? "Please wait…" : label}</span>
+      {!pending && (
+        <span className="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">
+          arrow_forward
+        </span>
+      )}
+    </button>
+  );
+}
+
 export default function SignupCard() {
   const [role, setRole] = useState<Role>("business");
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
+  const [state, formAction] = useFormState(createAccount, null);
 
   const isBusiness = role === "business";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-100 p-4 font-display sm:p-6 lg:p-10">
+    <div className="relative min-h-screen overflow-hidden bg-zinc-100">
+      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-64 lg:block">
+        <Image src="/patterns/edge-left.webp" alt="" fill className="object-cover object-left" />
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-64 lg:block">
+        <Image src="/patterns/edge-right.webp" alt="" fill className="object-cover object-right" />
+      </div>
+
+      <div className="relative z-10 flex min-h-screen items-center justify-center p-4 font-display sm:p-6 lg:p-10">
       <div className="flex min-h-[760px] w-full max-w-6xl flex-col gap-3.5 overflow-hidden rounded-[2rem] border border-zinc-200/90 bg-white p-3 shadow-2xl shadow-zinc-300/60 sm:p-3.5 lg:flex-row">
         <div className="relative flex min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-[1.75rem] p-7 text-white lg:min-h-[720px] lg:w-[46%] lg:p-9">
           <Image
@@ -125,7 +154,7 @@ export default function SignupCard() {
 
                 <button
                   type="button"
-                  onClick={() => setRole("patron")}
+                  onClick={() => setRole("customer")}
                   className={`relative flex cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-all duration-200 ${
                     !isBusiness
                       ? "border-black bg-zinc-900 text-white shadow-sm"
@@ -175,7 +204,8 @@ export default function SignupCard() {
               </span>
             </div>
 
-            <form className="space-y-3.5" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-3.5" action={formAction}>
+              <input type="hidden" name="role" value={role} />
               <div>
                 <label
                   htmlFor="fullName"
@@ -185,6 +215,7 @@ export default function SignupCard() {
                 </label>
                 <input
                   id="fullName"
+                  name="fullName"
                   type="text"
                   required
                   placeholder={
@@ -203,6 +234,7 @@ export default function SignupCard() {
                 </label>
                 <input
                   id="signup-email"
+                  name="email"
                   type="email"
                   required
                   placeholder="you@example.com"
@@ -226,13 +258,13 @@ export default function SignupCard() {
                   <div className="relative">
                     <select
                       id="industry"
+                      name="industry"
                       className="h-11 w-full appearance-none rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 pr-9 text-xs text-zinc-900 outline-none transition-all focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900 sm:text-sm"
                     >
-                      <option value="salon">Barber &amp; Hair Salon</option>
-                      <option value="dining">Restaurant &amp; Dining</option>
-                      <option value="wellness">Spa &amp; Wellness</option>
-                      <option value="stay">Hotel &amp; Stay</option>
-                      <option value="experiences">Experiences</option>
+                      <option value="barber">Barber &amp; Hair Salon</option>
+                      <option value="clinic">Spa &amp; Wellness</option>
+                      <option value="photographer">Photography Studio</option>
+                      <option value="consultant">Consulting &amp; Advisory</option>
                     </select>
                     <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-base text-zinc-400">
                       unfold_more
@@ -278,6 +310,7 @@ export default function SignupCard() {
                 <div className="relative">
                   <input
                     id="signup-password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     required
                     placeholder="Minimum 8 characters"
@@ -297,20 +330,20 @@ export default function SignupCard() {
                 </div>
               </div>
 
+              {state?.error && (
+                <p className="text-sm text-red-600" role="alert">
+                  {state.error}
+                </p>
+              )}
+
               <div className="pt-2">
-                <button
-                  type="submit"
-                  className="group flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white shadow-md transition-all duration-150 hover:bg-zinc-800 active:scale-[0.99]"
-                >
-                  <span>
-                    {isBusiness
+                <SubmitButton
+                  label={
+                    isBusiness
                       ? "Create Business Account & Get Started"
-                      : "Join BOOKORA & Get Started"}
-                  </span>
-                  <span className="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">
-                    arrow_forward
-                  </span>
-                </button>
+                      : "Join BOOKORA & Get Started"
+                  }
+                />
               </div>
 
               <p className="pt-1 text-center text-[11px] leading-relaxed text-zinc-400">
@@ -348,6 +381,7 @@ export default function SignupCard() {
             </span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

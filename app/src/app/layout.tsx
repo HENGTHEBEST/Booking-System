@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -23,6 +23,10 @@ const displaySans = Plus_Jakarta_Sans({
   variable: "--font-display-sans",
   weight: ["400", "500", "600", "700", "800"],
 });
+const sans = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   title: "Bookora",
@@ -43,7 +47,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${editorialSerif.variable} ${displaySans.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${editorialSerif.variable} ${displaySans.variable} ${sans.variable} font-sans antialiased`}
       >
         {children}
       </body>

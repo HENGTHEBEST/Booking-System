@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
+import { login } from "@/app/login/actions";
 
 function GoogleIcon() {
   return (
@@ -27,11 +29,38 @@ function GoogleIcon() {
   );
 }
 
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white shadow-md shadow-zinc-900/10 transition hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <span>{pending ? "Signing in…" : "Sign In"}</span>
+      {!pending && (
+        <span className="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">
+          arrow_forward
+        </span>
+      )}
+    </button>
+  );
+}
+
 export default function LoginCard() {
   const [showPassword, setShowPassword] = useState(false);
+  const [state, formAction] = useFormState(login, null);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-100 p-4 font-display sm:p-6 md:p-10">
+    <div className="relative min-h-screen overflow-hidden bg-zinc-100">
+      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-64 lg:block">
+        <Image src="/patterns/edge-left.webp" alt="" fill className="object-cover object-left" />
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-64 lg:block">
+        <Image src="/patterns/edge-right.webp" alt="" fill className="object-cover object-right" />
+      </div>
+
+      <div className="relative z-10 flex min-h-screen items-center justify-center p-4 font-display sm:p-6 md:p-10">
       <div className="flex min-h-[670px] w-full max-w-5xl flex-col overflow-hidden rounded-[2.25rem] border border-zinc-200/80 bg-white shadow-2xl shadow-zinc-200/70 md:flex-row">
         <div className="flex w-full flex-col p-3 sm:p-4 md:w-[49%] md:p-5">
           <div className="group relative min-h-[380px] w-full flex-1 overflow-hidden rounded-[1.75rem] bg-zinc-900 md:min-h-[600px]">
@@ -76,7 +105,7 @@ export default function LoginCard() {
               </p>
             </div>
 
-            <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-4" action={formAction}>
               <div>
                 <label
                   htmlFor="email"
@@ -140,16 +169,14 @@ export default function LoginCard() {
                 </a>
               </div>
 
+              {state?.error && (
+                <p className="text-sm text-red-600" role="alert">
+                  {state.error}
+                </p>
+              )}
+
               <div className="pt-2">
-                <button
-                  type="submit"
-                  className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white shadow-md shadow-zinc-900/10 transition hover:bg-zinc-800 active:scale-[0.99]"
-                >
-                  <span>Sign In</span>
-                  <span className="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">
-                    arrow_forward
-                  </span>
-                </button>
+                <SubmitButton />
               </div>
 
               <div className="relative my-4 flex items-center justify-center">
@@ -200,6 +227,7 @@ export default function LoginCard() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

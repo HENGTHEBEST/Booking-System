@@ -1,12 +1,10 @@
 import Navbar from "@/components/Navbar";
-import ScrollFrameHero from "@/components/ScrollFrameHero";
+import HeroSection from "@/components/HeroSection";
+import FullStorySection from "@/components/FullStorySection";
 import MoodSection from "@/components/MoodSection";
 import CuratedSection from "@/components/CuratedSection";
-import GoldLineTransition from "@/components/GoldLineTransition";
 import HowItWorksSection from "@/components/HowItWorksSection";
-import ProductShowcase from "@/components/ProductShowcase";
 import CambodiaSection from "@/components/CambodiaSection";
-import FeaturedGrid from "@/components/FeaturedGrid";
 import TestimonialSection from "@/components/TestimonialSection";
 import FinalCTA from "@/components/FinalCTA";
 import Footer from "@/components/Footer";
@@ -16,18 +14,16 @@ export default function Home() {
     <>
       <Navbar />
       <main>
-        <ScrollFrameHero />
+        <HeroSection />
+        <FullStorySection />
         <MoodSection />
         <CuratedSection />
-        <GoldLineTransition />
         <HowItWorksSection />
-        <ProductShowcase />
         <CambodiaSection />
-        <FeaturedGrid />
         <TestimonialSection />
         <FinalCTA />
+        <Footer />
       </main>
-      <Footer />
     </>
   );
 }
