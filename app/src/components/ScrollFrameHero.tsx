@@ -162,24 +162,6 @@ export default function ScrollFrameHero() {
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-black">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
-
-        <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center text-white">
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
-            Booking, made effortless.
-          </h1>
-          <p className="mt-6 max-w-xl text-base text-white/80 sm:text-lg">
-            One platform for every business to manage appointments, staff,
-            and clients — beautifully.
-          </p>
-          <a
-            href="#"
-            className="mt-10 rounded-full bg-white px-8 py-3 text-sm font-medium text-black transition hover:bg-white/90 sm:text-base"
-          >
-            Get started
-          </a>
-        </div>
-
         {!isReady && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black text-white/70 text-sm">
             Loading… {loadProgress}%
