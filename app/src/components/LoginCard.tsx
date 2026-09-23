@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { login } from "@/app/login/actions";
 import { createBrowserClient } from "@/lib/supabase/client";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 function GoogleIcon() {
   return (
@@ -61,20 +62,13 @@ export default function LoginCard() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-zinc-100">
-      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-64 lg:block">
-        <Image src="/patterns/edge-left.webp" alt="" fill className="object-cover object-left" />
-      </div>
-      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-64 lg:block">
-        <Image src="/patterns/edge-right.webp" alt="" fill className="object-cover object-right" />
-      </div>
-
-      <div className="relative z-10 flex min-h-screen items-center justify-center p-4 font-display sm:p-6 md:p-10">
-      <div className="flex min-h-[670px] w-full max-w-5xl flex-col overflow-hidden rounded-[2.25rem] border border-zinc-200/80 bg-white shadow-2xl shadow-zinc-200/70 md:flex-row">
-        <div className="flex w-full flex-col p-3 sm:p-4 md:w-[49%] md:p-5">
-          <div className="group relative min-h-[380px] w-full flex-1 overflow-hidden rounded-[1.75rem] bg-zinc-900 md:min-h-[600px]">
+    <SectionBackground pattern={1} tint className="min-h-screen">
+      <div className="flex min-h-screen items-center justify-center p-2.5 font-display sm:p-3 lg:p-4">
+      <div className="flex w-full max-w-3xl flex-col gap-2.5 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-2.5 shadow-2xl shadow-zinc-200/70 sm:p-3 lg:flex-row lg:min-h-[500px]">
+        <div className="hidden p-1.5 lg:flex lg:w-[38%]">
+          <div className="group relative h-full w-full overflow-hidden rounded-2xl bg-zinc-900">
             <Image
-              src="/categories/grooming.webp"
+              src="/auth/login.png"
               alt="Bookora"
               fill
               className="scale-100 object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -82,34 +76,30 @@ export default function LoginCard() {
           </div>
         </div>
 
-        <div className="flex w-full flex-col justify-between bg-white p-8 sm:p-10 md:w-[51%] md:p-12 lg:p-14">
-          <div className="flex items-center justify-between pb-6">
-            <Link href="/" className="group flex cursor-pointer items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900">
-                <span className="font-serif text-sm text-white">B</span>
-              </div>
-              <span className="text-lg font-bold tracking-tight text-zinc-900">
-                BOOKORA
-              </span>
-            </Link>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50/70 px-3 py-1 text-xs font-medium text-zinc-600 transition-colors hover:border-zinc-300 hover:text-zinc-900"
-            >
-              <span className="text-sm leading-none">🌐</span>
-              <span>EN</span>
-              <span className="material-symbols-outlined text-xs text-zinc-400">
-                expand_more
-              </span>
-            </button>
-          </div>
+        <div className="flex w-full flex-col justify-center px-6 py-6 sm:px-9 sm:py-7 lg:w-[62%] lg:px-10">
+          <div className="mx-auto w-full max-w-sm">
+            <div className="mb-5 flex items-center justify-between">
+              <Link href="/" className="group flex cursor-pointer items-center gap-2">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900">
+                  <span className="font-serif text-xs text-white">B</span>
+                </div>
+                <span className="text-sm font-bold tracking-tight text-zinc-900">
+                  BOOKORA
+                </span>
+              </Link>
+              <Link
+                href="/signup"
+                className="text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+              >
+                Don&apos;t have an account? <span className="font-semibold text-zinc-900">Sign up</span>
+              </Link>
+            </div>
 
-          <div className="mx-auto w-full max-w-sm py-2">
-            <div className="mb-7">
-              <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+            <div className="mb-5">
+              <h1 className="text-xl font-bold tracking-tight text-zinc-900">
                 Welcome back
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+              <p className="mt-1.5 text-sm text-zinc-500">
                 Sign in to manage your appointments, calendar, or bookings
               </p>
             </div>
@@ -128,7 +118,7 @@ export default function LoginCard() {
                   type="email"
                   required
                   placeholder="name@atelier.com"
-                  className="h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 shadow-sm outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 shadow-sm outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                 />
               </div>
 
@@ -146,7 +136,7 @@ export default function LoginCard() {
                     type={showPassword ? "text" : "password"}
                     required
                     placeholder="••••••••••••"
-                    className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-3.5 pr-10 text-sm tracking-widest text-zinc-900 shadow-sm outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                    className="h-11 w-full rounded-lg border border-zinc-300 bg-white pl-3.5 pr-10 text-sm tracking-widest text-zinc-900 shadow-sm outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                   />
                   <button
                     type="button"
@@ -161,12 +151,12 @@ export default function LoginCard() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-0.5 text-xs">
-                <label className="group inline-flex cursor-pointer select-none items-center gap-2">
+              <div className="flex items-center justify-between text-xs">
+                <label className="group inline-flex cursor-pointer select-none items-center gap-1.5">
                   <input
                     type="checkbox"
                     defaultChecked
-                    className="h-4 w-4 rounded border-zinc-300 text-zinc-900 accent-zinc-900 transition-colors focus:ring-zinc-900"
+                    className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 accent-zinc-900 transition-colors focus:ring-zinc-900"
                   />
                   <span className="text-zinc-600 transition-colors group-hover:text-zinc-900">
                     Remember this device
@@ -181,14 +171,12 @@ export default function LoginCard() {
               </div>
 
               {state?.error && (
-                <p className="text-sm text-red-600" role="alert">
+                <p className="text-xs text-red-600" role="alert">
                   {state.error}
                 </p>
               )}
 
-              <div className="pt-2">
-                <SubmitButton />
-              </div>
+              <SubmitButton />
 
               <div className="relative my-4 flex items-center justify-center">
                 <div className="w-full border-t border-zinc-200" />
@@ -200,47 +188,16 @@ export default function LoginCard() {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-200 bg-white text-sm font-medium text-zinc-800 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.99]"
+                className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-800 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.99]"
               >
                 <GoogleIcon />
                 <span>Continue with Google</span>
               </button>
             </form>
-
-            <p className="mt-6 text-center text-xs text-zinc-500">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/signup"
-                className="ml-0.5 font-semibold text-zinc-950 hover:underline"
-              >
-                Sign up
-              </Link>
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between border-t border-zinc-100 pt-6 text-xs text-zinc-400">
-            <div className="flex items-center gap-3">
-              <span className="flex cursor-pointer items-center gap-1 transition hover:text-zinc-700">
-                <span className="material-symbols-outlined text-[15px]">
-                  lock
-                </span>
-                <span>256-bit SSL</span>
-              </span>
-              <span className="text-zinc-300">•</span>
-              <span className="cursor-pointer transition hover:text-zinc-700">
-                SOC-2 Type II
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                Platform Online
-              </span>
-            </div>
           </div>
         </div>
       </div>
       </div>
-    </div>
+    </SectionBackground>
   );
 }

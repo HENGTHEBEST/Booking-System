@@ -12,8 +12,8 @@ const EXPERIENCES_LINKS = [
 ];
 
 const BUSINESS_LINKS = [
-  { label: "List your business", href: "#" },
-  { label: "Partner support", href: "#" },
+  { label: "List your business", href: "/signup" },
+  { label: "Partner support", href: "/help" },
 ];
 
 export default function Navbar() {
@@ -110,14 +110,14 @@ export default function Navbar() {
             {openMenu === "business" && (
               <div className="absolute left-0 top-full mt-3 w-48 rounded-sm border border-stone-200 bg-white py-2 shadow-lg">
                 {BUSINESS_LINKS.map((link) => (
-                  <a
+                  <Link
                     key={link.label}
                     href={link.href}
                     onClick={() => setOpenMenu(null)}
                     className="block px-4 py-2 text-sm text-stone-700 hover:bg-stone-50"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}
@@ -129,12 +129,12 @@ export default function Navbar() {
           >
             About
           </a>
-          <a
-            href="#"
+          <Link
+            href="/help"
             className={`text-sm transition-colors hover:opacity-80 ${mutedColor}`}
           >
             Help
-          </a>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-4">

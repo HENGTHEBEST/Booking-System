@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createAccount } from "@/app/signup/actions";
 import { createBrowserClient } from "@/lib/supabase/client";
+import { SectionBackground } from "@/components/ui/PageBackground";
 
 type Role = "business" | "customer";
 
@@ -67,77 +68,68 @@ export default function SignupCard() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-zinc-100">
-      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-64 lg:block">
-        <Image src="/patterns/edge-left.webp" alt="" fill className="object-cover object-left" />
-      </div>
-      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-64 lg:block">
-        <Image src="/patterns/edge-right.webp" alt="" fill className="object-cover object-right" />
-      </div>
-
-      <div className="relative z-10 flex min-h-screen items-center justify-center p-4 font-display sm:p-6 lg:p-10">
-      <div className="flex min-h-[760px] w-full max-w-6xl flex-col gap-3.5 overflow-hidden rounded-[2rem] border border-zinc-200/90 bg-white p-3 shadow-2xl shadow-zinc-300/60 sm:p-3.5 lg:flex-row">
-        <div className="relative flex min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-[1.75rem] p-7 text-white lg:min-h-[720px] lg:w-[46%] lg:p-9">
-          <Image
-            src="/categories/grooming.webp"
-            alt="Bookora"
-            fill
-            className="object-cover object-center"
-          />
+    <SectionBackground pattern={2} tint className="min-h-screen">
+      <div className="flex min-h-screen items-center justify-center p-2.5 font-display sm:p-3 lg:p-4">
+      <div className="flex w-full max-w-3xl flex-col gap-2.5 overflow-hidden rounded-2xl border border-zinc-200/90 bg-white p-2.5 shadow-2xl shadow-zinc-300/60 sm:p-3 lg:flex-row lg:min-h-[500px]">
+        <div className="hidden p-1.5 lg:flex lg:w-[38%]">
+          <div className="relative h-full w-full overflow-hidden rounded-2xl bg-zinc-900">
+            <Image
+              src={isBusiness ? "/auth/business-owner.png" : "/auth/customer.png"}
+              alt="Bookora"
+              fill
+              className="object-cover object-center transition-opacity duration-300"
+            />
+          </div>
         </div>
 
-        <div className="flex w-full flex-col justify-between px-6 py-6 sm:px-10 sm:py-8 lg:w-[54%] lg:px-12">
-          <div className="flex items-center justify-between pb-6">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black">
-                <span className="font-serif text-sm text-white">B</span>
-              </div>
-              <span className="text-lg font-bold uppercase tracking-tight text-zinc-900">
-                BOOKORA
-              </span>
-            </Link>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/80 bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
-              <span>Global</span>
-              <span className="material-symbols-outlined text-sm leading-none text-zinc-500">
-                expand_more
-              </span>
-            </button>
-          </div>
+        <div className="flex w-full flex-col justify-center px-4 py-3 sm:px-6 sm:py-4 lg:w-[62%] lg:px-7">
+          <div className="mx-auto w-full max-w-sm">
+            <div className="mb-2.5 flex items-center justify-between">
+              <Link href="/" className="flex items-center gap-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-black">
+                  <span className="font-serif text-xs text-white">B</span>
+                </div>
+                <span className="text-sm font-bold uppercase tracking-tight text-zinc-900">
+                  BOOKORA
+                </span>
+              </Link>
+              <Link
+                href="/login"
+                className="text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+              >
+                Already have an account? <span className="font-semibold text-zinc-900">Sign in</span>
+              </Link>
+            </div>
 
-          <div className="my-auto py-2">
-            <div className="mb-5">
-              <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+            <div className="mb-2.5">
+              <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
                 Create an account
               </h1>
-              <p className="mt-1 text-xs text-zinc-500 sm:text-sm">
+              <p className="mt-1 text-xs text-zinc-500">
                 Join thousands of businesses and discerning customers.
               </p>
             </div>
 
-            <div className="mb-6">
-              <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <div className="mb-2.5">
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                 Select Account Type
               </label>
               <div
                 role="radiogroup"
-                className="grid grid-cols-2 gap-2.5 rounded-2xl border border-zinc-200 bg-zinc-100 p-1.5"
+                className="grid grid-cols-2 gap-2 rounded-xl border border-zinc-200 bg-zinc-100 p-1.5"
               >
                 <button
                   type="button"
                   onClick={() => setRole("business")}
-                  className={`relative flex cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-all duration-200 ${
+                  className={`relative flex cursor-pointer flex-col items-start rounded-lg border p-2 text-left transition-all duration-200 ${
                     isBusiness
                       ? "border-black bg-zinc-900 text-white shadow-sm"
                       : "border-transparent bg-transparent text-zinc-600 hover:bg-zinc-200/60"
                   }`}
                 >
-                  <div className="mb-1 flex w-full items-center justify-between">
+                  <div className="flex w-full items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-base">
+                      <span className="material-symbols-outlined text-sm">
                         storefront
                       </span>
                       <span className="text-xs font-semibold tracking-tight">
@@ -152,27 +144,20 @@ export default function SignupCard() {
                       }`}
                     />
                   </div>
-                  <p
-                    className={`text-[10px] leading-tight ${
-                      isBusiness ? "text-zinc-300" : "text-zinc-500"
-                    }`}
-                  >
-                    Accept bookings, roster staff &amp; sync calendar
-                  </p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setRole("customer")}
-                  className={`relative flex cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-all duration-200 ${
+                  className={`relative flex cursor-pointer flex-col items-start rounded-lg border p-2 text-left transition-all duration-200 ${
                     !isBusiness
                       ? "border-black bg-zinc-900 text-white shadow-sm"
                       : "border-transparent bg-transparent text-zinc-600 hover:bg-zinc-200/60"
                   }`}
                 >
-                  <div className="mb-1 flex w-full items-center justify-between">
+                  <div className="flex w-full items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-base">
+                      <span className="material-symbols-outlined text-sm">
                         person
                       </span>
                       <span className="text-xs font-semibold tracking-tight">
@@ -187,34 +172,11 @@ export default function SignupCard() {
                       }`}
                     />
                   </div>
-                  <p
-                    className={`text-[10px] leading-tight ${
-                      !isBusiness ? "text-zinc-300" : "text-zinc-500"
-                    }`}
-                  >
-                    Discover businesses &amp; 1-click reservations
-                  </p>
                 </button>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              className="mb-4 flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-300 bg-white px-4 text-xs font-medium text-zinc-800 shadow-sm transition-all hover:bg-zinc-50 active:scale-[0.99] sm:text-sm"
-            >
-              <GoogleIcon />
-              <span>Continue with Google</span>
-            </button>
-
-            <div className="relative my-4 flex items-center justify-center">
-              <div className="w-full border-t border-zinc-200" />
-              <span className="absolute bg-white px-3 text-[11px] font-medium uppercase tracking-widest text-zinc-400">
-                or continue with email
-              </span>
-            </div>
-
-            <form className="space-y-3.5" action={formAction}>
+            <form className="space-y-1.5" action={formAction}>
               <input type="hidden" name="role" value={role} />
               <div>
                 <label
@@ -231,7 +193,7 @@ export default function SignupCard() {
                   placeholder={
                     isBusiness ? "e.g. Atelier Noir" : "e.g. Sokha Chan"
                   }
-                  className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-xs text-zinc-900 outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900 sm:text-sm"
+                  className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-900 outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900"
                 />
               </div>
 
@@ -248,35 +210,30 @@ export default function SignupCard() {
                   type="email"
                   required
                   placeholder="you@example.com"
-                  className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-xs text-zinc-900 outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900 sm:text-sm"
+                  className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-900 outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900"
                 />
               </div>
 
               {isBusiness && (
                 <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label
-                      htmlFor="industry"
-                      className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600"
-                    >
-                      Industry
-                    </label>
-                    <span className="text-[10px] text-zinc-400">
-                      Pre-loads booking workflow
-                    </span>
-                  </div>
+                  <label
+                    htmlFor="industry"
+                    className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-600"
+                  >
+                    Industry
+                  </label>
                   <div className="relative">
                     <select
                       id="industry"
                       name="industry"
-                      className="h-11 w-full appearance-none rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 pr-9 text-xs text-zinc-900 outline-none transition-all focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900 sm:text-sm"
+                      className="h-9 w-full appearance-none rounded-lg border border-zinc-200 bg-zinc-50 px-3 pr-9 text-xs text-zinc-900 outline-none transition-all focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900"
                     >
                       <option value="barber">Barber &amp; Hair Salon</option>
                       <option value="clinic">Spa &amp; Wellness</option>
                       <option value="photographer">Photography Studio</option>
                       <option value="consultant">Consulting &amp; Advisory</option>
                     </select>
-                    <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-base text-zinc-400">
+                    <span className="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-base text-zinc-400">
                       unfold_more
                     </span>
                   </div>
@@ -291,30 +248,27 @@ export default function SignupCard() {
                   >
                     Password
                   </label>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
                     <span
-                      className={`h-2 w-2 rounded-full transition-colors ${
+                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
                         password.length >= 1 ? "bg-zinc-900" : "bg-zinc-200"
                       }`}
                     />
                     <span
-                      className={`h-2 w-2 rounded-full transition-colors ${
+                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
                         password.length >= 4 ? "bg-zinc-900" : "bg-zinc-200"
                       }`}
                     />
                     <span
-                      className={`h-2 w-2 rounded-full transition-colors ${
+                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
                         password.length >= 8 ? "bg-zinc-900" : "bg-zinc-200"
                       }`}
                     />
                     <span
-                      className={`h-2 w-2 rounded-full transition-colors ${
+                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
                         password.length >= 12 ? "bg-zinc-900" : "bg-zinc-200"
                       }`}
                     />
-                    <span className="ml-1 text-[10px] font-medium text-zinc-500">
-                      Secure
-                    </span>
                   </div>
                 </div>
                 <div className="relative">
@@ -326,14 +280,14 @@ export default function SignupCard() {
                     placeholder="Minimum 8 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 pr-10 text-xs text-zinc-900 outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900 sm:text-sm"
+                    className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 pr-9 text-xs text-zinc-900 outline-none transition-all placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:ring-1 focus:ring-zinc-900"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center p-1 text-zinc-400 transition-colors hover:text-zinc-700 focus:outline-none"
+                    className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center p-1 text-zinc-400 transition-colors hover:text-zinc-700 focus:outline-none"
                   >
-                    <span className="material-symbols-outlined text-lg">
+                    <span className="material-symbols-outlined text-base">
                       {showPassword ? "visibility" : "visibility_off"}
                     </span>
                   </button>
@@ -341,58 +295,50 @@ export default function SignupCard() {
               </div>
 
               {state?.error && (
-                <p className="text-sm text-red-600" role="alert">
+                <p className="text-xs text-red-600" role="alert">
                   {state.error}
                 </p>
               )}
 
-              <div className="pt-2">
-                <SubmitButton
-                  label={
-                    isBusiness
-                      ? "Create Business Account & Get Started"
-                      : "Join BOOKORA & Get Started"
-                  }
-                />
-              </div>
+              <SubmitButton
+                label={
+                  isBusiness
+                    ? "Create Business Account"
+                    : "Join BOOKORA"
+                }
+              />
 
-              <p className="pt-1 text-center text-[11px] leading-relaxed text-zinc-400">
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-800 shadow-sm transition-all hover:bg-zinc-50 active:scale-[0.99]"
+              >
+                <GoogleIcon />
+                <span>Continue with Google</span>
+              </button>
+
+              <p className="text-center text-[10px] leading-relaxed text-zinc-400">
                 By continuing, you agree to BOOKORA&apos;s{" "}
-                <a
-                  href="#"
+                <Link
+                  href="/terms"
                   className="text-zinc-700 underline underline-offset-2 hover:text-black"
                 >
                   Terms of Service
-                </a>{" "}
+                </Link>{" "}
                 and{" "}
-                <a
-                  href="#"
+                <Link
+                  href="/privacy"
                   className="text-zinc-700 underline underline-offset-2 hover:text-black"
                 >
                   Privacy Policy
-                </a>
+                </Link>
                 .
               </p>
             </form>
           </div>
-
-          <div className="mt-2 flex items-center justify-between border-t border-zinc-100 pt-5 text-xs text-zinc-500">
-            <div>
-              Already have an account?{" "}
-              <Link
-                href="/login"
-                className="ml-1 font-semibold text-zinc-900 underline-offset-4 hover:underline"
-              >
-                Sign in
-              </Link>
-            </div>
-            <span className="text-[11px] text-zinc-400">
-              © {new Date().getFullYear()} BOOKORA
-            </span>
-          </div>
         </div>
       </div>
       </div>
-    </div>
+    </SectionBackground>
   );
 }

@@ -1,17 +1,33 @@
 "use client";
 
+import Link from "next/link";
+
 const COLUMNS = [
   {
     title: "Explore",
-    links: ["Experiences", "Cities", "For Businesses"],
+    links: [
+      { label: "Experiences", href: "#" },
+      { label: "Cities", href: "#" },
+      { label: "For Businesses", href: "#" },
+    ],
   },
   {
     title: "Company",
-    links: ["About", "Careers", "Press", "Contact"],
+    links: [
+      { label: "About", href: "#" },
+      { label: "Careers", href: "#" },
+      { label: "Press", href: "#" },
+      { label: "Contact", href: "#" },
+    ],
   },
   {
     title: "Support",
-    links: ["Help Center", "Safety", "Terms", "Privacy"],
+    links: [
+      { label: "Help Center", href: "/help" },
+      { label: "Safety", href: "/safety" },
+      { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
+    ],
   },
 ];
 
@@ -67,13 +83,13 @@ export default function Footer() {
               </p>
               <ul className="mt-4 space-y-3">
                 {column.links.map((link) => (
-                  <li key={link}>
-                    <a
-                      href="#"
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
                       className="text-sm text-stone-500 transition-colors hover:text-stone-900"
                     >
-                      {link}
-                    </a>
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
