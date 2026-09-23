@@ -5,6 +5,7 @@ import { useFormState, useFormStatus } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { createAccount } from "@/app/signup/actions";
+import { createBrowserClient } from "@/lib/supabase/client";
 
 type Role = "business" | "customer";
 
@@ -56,6 +57,14 @@ export default function SignupCard() {
   const [state, formAction] = useFormState(createAccount, null);
 
   const isBusiness = role === "business";
+
+  const handleGoogleSignIn = async () => {
+    const supabase = createBrowserClient();
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback?role=${role}` },
+    });
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-zinc-100">
@@ -191,6 +200,7 @@ export default function SignupCard() {
 
             <button
               type="button"
+              onClick={handleGoogleSignIn}
               className="mb-4 flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-300 bg-white px-4 text-xs font-medium text-zinc-800 shadow-sm transition-all hover:bg-zinc-50 active:scale-[0.99] sm:text-sm"
             >
               <GoogleIcon />

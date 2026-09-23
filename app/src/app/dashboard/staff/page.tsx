@@ -5,6 +5,7 @@ import { summarizeWeeklyHours, totalWeeklyHours } from "@/lib/working-hours";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 import Link from "next/link";
 import type { Staff, Booking, Service } from "@/lib/types/database";
 import { Reveal } from "@/components/motion/Reveal";
@@ -60,11 +61,12 @@ export default async function StaffPage() {
   return (
     <SectionBackground pattern={3} tint={false} opacity={0.12} className="-m-8 p-8">
     <div className="flex flex-col gap-8">
-      <div>
-        <span className="text-[11px] uppercase tracking-widest text-muted font-semibold">Management</span>
-        <h1 className="font-display text-3xl font-semibold mt-1">Staff & Practitioners</h1>
-        <p className="text-sm text-muted mt-1">Manage team members, schedules, and Telegram dispatch alerts.</p>
-      </div>
+      <PageHeader
+        eyebrow="Management"
+        tag={`${staffList.length} on roster`}
+        title="Staff & Practitioners"
+        description="Manage team members, schedules, and Telegram dispatch alerts."
+      />
 
       <StaggerGroup className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StaggerItem>

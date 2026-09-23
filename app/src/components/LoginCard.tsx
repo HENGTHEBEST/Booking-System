@@ -5,6 +5,7 @@ import { useFormState, useFormStatus } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { login } from "@/app/login/actions";
+import { createBrowserClient } from "@/lib/supabase/client";
 
 function GoogleIcon() {
   return (
@@ -50,6 +51,14 @@ function SubmitButton() {
 export default function LoginCard() {
   const [showPassword, setShowPassword] = useState(false);
   const [state, formAction] = useFormState(login, null);
+
+  const handleGoogleSignIn = async () => {
+    const supabase = createBrowserClient();
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-zinc-100">
@@ -115,6 +124,7 @@ export default function LoginCard() {
                 </label>
                 <input
                   id="email"
+                  name="email"
                   type="email"
                   required
                   placeholder="name@atelier.com"
@@ -132,6 +142,7 @@ export default function LoginCard() {
                 <div className="relative flex items-center">
                   <input
                     id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     required
                     placeholder="••••••••••••"
@@ -188,6 +199,7 @@ export default function LoginCard() {
 
               <button
                 type="button"
+                onClick={handleGoogleSignIn}
                 className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-200 bg-white text-sm font-medium text-zinc-800 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.99]"
               >
                 <GoogleIcon />
