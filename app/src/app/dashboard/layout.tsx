@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Image from "next/image";
 import { getCurrentBusiness } from "@/lib/current-business";
 import { createServerClient } from "@/lib/supabase/server";
 import { getIndustryTemplate } from "@/lib/industry-templates";
@@ -34,7 +33,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="flex flex-col">
           <div className="p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between pb-1">
-              <Image src="/images/bookora-logo.png" alt="Bookora" width={772} height={485} className="h-8 w-auto" />
+              <span className="font-serif text-xl tracking-wide text-ink">BOOKORA</span>
               <span className="text-[11px] uppercase tracking-wider font-semibold text-muted bg-surface3 px-2 py-0.5 rounded">
                 Tenant
               </span>

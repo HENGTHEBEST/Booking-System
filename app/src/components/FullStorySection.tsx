@@ -1,4 +1,4 @@
-import ScrollFrameHero from "./ScrollFrameHero";
+import ScrollScrubVideo from "./ScrollScrubVideo";
 import Reveal from "./Reveal";
 
 export default function FullStorySection() {
@@ -16,7 +16,7 @@ export default function FullStorySection() {
           </h2>
         </Reveal>
       </div>
-      <ScrollFrameHero />
+      <ScrollScrubVideo />
     </section>
   );
 }

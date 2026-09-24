@@ -24,6 +24,7 @@ const config: Config = {
         border: "#E4E1E6",
         "border-strong": "#C8C5CA",
         danger: "#BA1A1A",
+        champagne: "#C9A227",
       },
       fontFamily: {
         serif: ["var(--font-editorial-serif)", "serif"],

@@ -16,7 +16,7 @@ const BUSINESS_LINKS = [
   { label: "Partner support", href: "/help" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ overHero = false }: { overHero?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [openMenu, setOpenMenu] = useState<"experiences" | "business" | null>(
@@ -59,10 +59,12 @@ export default function Navbar() {
   return (
     <header
       ref={navRef}
-      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-300 ease-out ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out ${
         scrolled
           ? "border-b border-stone-200 bg-white/90 backdrop-blur-sm"
-          : "bg-transparent"
+          : overHero
+            ? "border-b border-white/5 bg-white/[0.02] backdrop-blur-sm shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
+            : "bg-transparent"
       } ${hidden ? "-translate-y-full" : "translate-y-0"}`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 sm:px-10">

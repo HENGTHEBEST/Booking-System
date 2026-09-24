@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentBusiness } from "@/lib/current-business";
 import { CalendarView, type BookingAction } from "@/components/dashboard/CalendarView";
@@ -16,18 +17,19 @@ const ACTION_TO_STATUS: Record<BookingAction, BookingStatus> = {
 
 export default async function CalendarPage() {
   const business = await getCurrentBusiness();
+  if (!business) redirect("/login");
   const supabase = await createServerClient();
   const [{ data: bookings }, { data: services }, { data: customers }, { data: staff }] = await Promise.all([
     supabase
       .from("bookings")
       .select("*")
-      .eq("business_id", business!.id)
+      .eq("business_id", business.id)
       .gte("start_at", new Date().toISOString())
       .neq("status", "cancelled")
       .order("start_at"),
-    supabase.from("services").select("*").eq("business_id", business!.id),
-    supabase.from("customers").select("*").eq("business_id", business!.id),
-    supabase.from("staff").select("*").eq("business_id", business!.id),
+    supabase.from("services").select("*").eq("business_id", business.id),
+    supabase.from("customers").select("*").eq("business_id", business.id),
+    supabase.from("staff").select("*").eq("business_id", business.id),
   ]);
 
   const serviceList = (services as Service[]) ?? [];

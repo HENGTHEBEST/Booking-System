@@ -4,8 +4,9 @@ import { getCurrentCustomer } from "@/lib/current-customer";
 import { BookingWizard } from "@/components/customer/BookingWizard";
 import { pickBookableStaff } from "@/lib/bookable-staff";
 import { notFound } from "next/navigation";
-import type { Staff, ServiceStaff } from "@/lib/types/database";
+import type { Staff, ServiceStaff, Service } from "@/lib/types/database";
 import { SectionBackground } from "@/components/ui/PageBackground";
+import GoldLine from "@/components/GoldLine";
 
 export default async function BookPage({
   params,
@@ -27,12 +28,14 @@ export default async function BookPage({
   const { data: business } = await supabase.from("businesses").select("*").eq("slug", businessSlug).maybeSingle();
   if (!business) notFound();
 
-  const [{ data: staff }, { data: links }, customer, { data: userData }] = await Promise.all([
+  const [{ data: staff }, { data: links }, { data: service }, customer, { data: userData }] = await Promise.all([
     supabase.from("staff").select("*").eq("business_id", business.id),
     supabase.from("service_staff").select("*").eq("service_id", serviceId),
+    supabase.from("services").select("*").eq("id", serviceId).eq("business_id", business.id).maybeSingle(),
     customerPromise,
     userPromise,
   ]);
+  if (!service) notFound();
 
   const bookableStaff = pickBookableStaff(
     (staff as Staff[] | null) ?? [],
@@ -55,9 +58,10 @@ export default async function BookPage({
 
   return (
     <SectionBackground pattern={2} className="min-h-[calc(100vh-73px)]">
+      <GoldLine className="pointer-events-none absolute bottom-0 right-0 w-[420px] max-w-[60vw] rotate-[8deg] translate-x-[15%] translate-y-[35%] opacity-[0.12]" />
       <BookingWizard
         businessSlug={businessSlug}
-        serviceId={serviceId}
+        service={service as Service}
         bookableStaff={bookableStaff}
         cancellationPolicy={business.cancellation_policy}
         prefill={prefill}

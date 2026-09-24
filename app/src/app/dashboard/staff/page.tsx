@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentBusiness } from "@/lib/current-business";
 import { createStaff } from "./actions";
@@ -32,6 +33,7 @@ function Avatar({ staff }: { staff: Staff }) {
 
 export default async function StaffPage() {
   const business = await getCurrentBusiness();
+  if (!business) redirect("/login");
   const supabase = await createServerClient();
 
   const weekStart = new Date();
@@ -40,14 +42,14 @@ export default async function StaffPage() {
   const todayStr = new Date().toISOString().slice(0, 10);
 
   const [{ data: staff }, { data: weekBookings }, { data: services }] = await Promise.all([
-    supabase.from("staff").select("*").eq("business_id", business!.id),
+    supabase.from("staff").select("*").eq("business_id", business.id),
     supabase
       .from("bookings")
       .select("*")
-      .eq("business_id", business!.id)
+      .eq("business_id", business.id)
       .gte("start_at", weekStart.toISOString())
       .neq("status", "cancelled"),
-    supabase.from("services").select("*").eq("business_id", business!.id),
+    supabase.from("services").select("*").eq("business_id", business.id),
   ]);
 
   const staffList = (staff as Staff[] | null) ?? [];

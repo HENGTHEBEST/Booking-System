@@ -74,7 +74,7 @@ export default async function MarketplacePage({
 
       <p className="text-xs text-muted mb-4">{filtered.length} businesses</p>
 
-      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <StaggerGroup immediate className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {filtered.map((b) => {
           const businessServices = servicesByBusiness.get(b.id) ?? [];
           const template = getIndustryTemplate(b.industry_template);

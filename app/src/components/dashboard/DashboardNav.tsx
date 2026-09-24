@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/dashboard/services", label: "Services", icon: "spa" },
   { href: "/dashboard/staff", label: "Staff", icon: "badge" },
   { href: "/dashboard/customers", label: "Customers", icon: "group" },
+  { href: "/dashboard/settings", label: "Settings", icon: "tune" },
 ];
 
 export function DashboardNav() {

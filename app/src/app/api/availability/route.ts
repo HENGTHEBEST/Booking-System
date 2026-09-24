@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAvailableSlots } from "@/lib/availability";
-import type { Staff, Booking, Service } from "@/lib/types/database";
+import { fetchBookableStaff } from "@/lib/bookable-staff";
+import type { Booking, Service } from "@/lib/types/database";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -32,15 +33,9 @@ export async function GET(req: NextRequest) {
 
   const svc = service as Service;
 
-  let staffQuery = supabase
-    .from("staff")
-    .select("*, service_staff!inner(service_id)")
-    .eq("business_id", business.id)
-    .eq("service_staff.service_id", serviceId);
-  if (staffId) staffQuery = staffQuery.eq("id", staffId);
-  const { data: staff } = await staffQuery;
+  const staff = await fetchBookableStaff(supabase, business.id, serviceId, staffId);
 
-  const staffIds = (staff as Staff[] | null)?.map((s) => s.id) ?? [];
+  const staffIds = staff.map((s) => s.id);
   const { data: bookings } = await supabase
     .from("bookings")
     .select("*")
@@ -53,7 +48,7 @@ export async function GET(req: NextRequest) {
     date,
     durationMinutes: svc.duration_minutes,
     bufferMinutes: svc.buffer_minutes,
-    staff: (staff as Staff[]) ?? [],
+    staff,
     bookings: (bookings as Booking[]) ?? [],
     timezone: "UTC",
     now: new Date(),

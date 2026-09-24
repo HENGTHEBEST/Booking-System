@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentBusiness } from "@/lib/current-business";
 import { createService, deleteService } from "./actions";
@@ -12,6 +13,7 @@ import { SectionBackground } from "@/components/ui/PageBackground";
 
 export default async function ServicesPage() {
   const business = await getCurrentBusiness();
+  if (!business) redirect("/login");
   const supabase = await createServerClient();
 
   const monthStart = new Date();
@@ -19,11 +21,11 @@ export default async function ServicesPage() {
   monthStart.setHours(0, 0, 0, 0);
 
   const [{ data: services }, { data: monthBookings }] = await Promise.all([
-    supabase.from("services").select("*").eq("business_id", business!.id).order("created_at"),
+    supabase.from("services").select("*").eq("business_id", business.id).order("created_at"),
     supabase
       .from("bookings")
       .select("service_id")
-      .eq("business_id", business!.id)
+      .eq("business_id", business.id)
       .gte("start_at", monthStart.toISOString())
       .neq("status", "cancelled"),
   ]);

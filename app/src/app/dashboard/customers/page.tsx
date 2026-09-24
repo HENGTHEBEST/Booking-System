@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentBusiness } from "@/lib/current-business";
 import { Card } from "@/components/ui/Card";
@@ -18,11 +19,12 @@ function initials(name: string) {
 
 export default async function CustomersPage() {
   const business = await getCurrentBusiness();
+  if (!business) redirect("/login");
   const supabase = await createServerClient();
   const { data: customers } = await supabase
     .from("customers")
     .select("*")
-    .eq("business_id", business!.id)
+    .eq("business_id", business.id)
     .order("created_at", { ascending: false });
 
   const customerList = (customers as Customer[] | null) ?? [];

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { getCurrentBusiness } from "@/lib/current-business";
 import { updateStaffProfile, updateStaffDay, addBlockedDate } from "./actions";
@@ -15,12 +16,13 @@ const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"
 export default async function StaffDetailPage({ params }: { params: Promise<{ staffId: string }> }) {
   const { staffId } = await params;
   const business = await getCurrentBusiness();
+  if (!business) redirect("/login");
   const supabase = await createServerClient();
 
   const todayStart = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
 
   const [{ data: staffRow }, { data: upcomingBookings }, { data: services }] = await Promise.all([
-    supabase.from("staff").select("*").eq("id", staffId).eq("business_id", business!.id).maybeSingle(),
+    supabase.from("staff").select("*").eq("id", staffId).eq("business_id", business.id).maybeSingle(),
     supabase
       .from("bookings")
       .select("*")
@@ -28,7 +30,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ st
       .gte("start_at", todayStart)
       .neq("status", "cancelled")
       .order("start_at"),
-    supabase.from("services").select("*").eq("business_id", business!.id),
+    supabase.from("services").select("*").eq("business_id", business.id),
   ]);
   if (!staffRow) notFound();
   const staff = staffRow as Staff;
