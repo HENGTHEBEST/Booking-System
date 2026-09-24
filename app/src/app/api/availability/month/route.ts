@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAvailableSlots } from "@/lib/availability";
 import { fetchBookableStaff } from "@/lib/bookable-staff";
+import { fetchTimeBlocks } from "@/lib/time-blocks";
 import type { Booking, Service } from "@/lib/types/database";
 
 /** "YYYY-MM" -> every "YYYY-MM-DD" in that month, from today onward if it's the current month. */
@@ -63,6 +64,13 @@ export async function GET(req: NextRequest) {
     .neq("status", "cancelled");
   const allBookings = (monthBookings as Booking[]) ?? [];
 
+  const monthBlocks = await fetchTimeBlocks(
+    supabase,
+    business.id,
+    `${dates[0]}T00:00:00Z`,
+    `${dates[dates.length - 1]}T23:59:59Z`
+  );
+
   /** Days at or below this many open slots are flagged "limited" in the calendar UI. */
   const LIMITED_SLOT_THRESHOLD = 2;
 
@@ -70,12 +78,14 @@ export async function GET(req: NextRequest) {
   const limitedDates: string[] = [];
   for (const date of dates) {
     const dayBookings = allBookings.filter((b) => b.start_at.slice(0, 10) === date);
+    const dayBlocks = monthBlocks.filter((t) => t.start_at.slice(0, 10) <= date && t.end_at.slice(0, 10) >= date);
     const slots = getAvailableSlots({
       date,
       durationMinutes: svc.duration_minutes,
       bufferMinutes: svc.buffer_minutes,
       staff: staffList,
       bookings: dayBookings,
+      timeBlocks: dayBlocks,
       timezone: "UTC",
       now,
     });

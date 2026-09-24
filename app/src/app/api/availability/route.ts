@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAvailableSlots } from "@/lib/availability";
 import { fetchBookableStaff } from "@/lib/bookable-staff";
+import { fetchTimeBlocksForDay } from "@/lib/time-blocks";
 import type { Booking, Service } from "@/lib/types/database";
 
 export async function GET(req: NextRequest) {
@@ -44,12 +45,15 @@ export async function GET(req: NextRequest) {
     .lt("start_at", `${date}T23:59:59Z`)
     .neq("status", "cancelled");
 
+  const timeBlocks = await fetchTimeBlocksForDay(supabase, business.id, date);
+
   const slots = getAvailableSlots({
     date,
     durationMinutes: svc.duration_minutes,
     bufferMinutes: svc.buffer_minutes,
     staff,
     bookings: (bookings as Booking[]) ?? [],
+    timeBlocks,
     timezone: "UTC",
     now: new Date(),
   });

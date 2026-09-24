@@ -1,4 +1,4 @@
-import type { Staff, Booking } from "@/lib/types/database";
+import type { Staff, Booking, TimeBlock } from "@/lib/types/database";
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
@@ -8,6 +8,7 @@ export interface AvailabilityInput {
   bufferMinutes: number;
   staff: Staff[];
   bookings: Booking[]; // pre-filtered to this date, these staff
+  timeBlocks?: TimeBlock[]; // pre-filtered to this date; a null staff_id blocks every staff member
   timezone: string; // reserved for future timezone conversion; UTC assumed in V1
   now: Date;
 }
@@ -55,6 +56,16 @@ function staffSlotsForDay(
     const brkEnd = toMinutes(brk.end);
     for (const t of raw) {
       if (t < brkEnd && t + input.durationMinutes > brkStart) blocked.add(t);
+    }
+  }
+
+  for (const block of input.timeBlocks ?? []) {
+    if (block.staff_id && block.staff_id !== staffMember.id) continue;
+    // Clamp multi-day blocks (e.g. time off) to the bounds of the day being offered.
+    const blockStart = block.start_at.slice(0, 10) < input.date ? 0 : toMinutes(block.start_at.slice(11, 16));
+    const blockEnd = block.end_at.slice(0, 10) > input.date ? 24 * 60 : toMinutes(block.end_at.slice(11, 16));
+    for (const t of raw) {
+      if (t < blockEnd && t + input.durationMinutes > blockStart) blocked.add(t);
     }
   }
 

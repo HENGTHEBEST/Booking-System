@@ -91,6 +91,21 @@ export type Booking = {
   created_at: string;
 }
 
+export type TimeBlockKind = "block" | "break" | "time_off";
+
+/** Non-booking time the business owns: blocked time, staff breaks, time off.
+ *  A null staff_id blocks the whole business. */
+export type TimeBlock = {
+  id: string;
+  business_id: string;
+  staff_id: string | null;
+  kind: TimeBlockKind;
+  title: string | null;
+  start_at: string;
+  end_at: string;
+  created_at: string;
+}
+
 export type BookingAddon = {
   booking_id: string;
   addon_id: string;
@@ -169,6 +184,7 @@ export type Database = {
         WithDefaults<Customer, "id" | "created_at" | "phone" | "notes" | "custom_fields" | "user_id">
       >;
       bookings: Table<Booking, WithDefaults<Booking, "id" | "created_at" | "status" | "payment_status" | "notes">>;
+      time_blocks: Table<TimeBlock, WithDefaults<TimeBlock, "id" | "created_at" | "kind" | "title" | "staff_id">>;
       booking_addons: Table<BookingAddon, BookingAddon>;
       notifications_log: Table<NotificationLog, WithDefaults<NotificationLog, "id" | "sent_at" | "status">>;
     };
