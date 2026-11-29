@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { findBookingsNeedingReminder } from "@/lib/reminders";
 import { sendTelegramMessage } from "@/lib/notifications/telegram";
@@ -21,7 +21,11 @@ interface BookingWithJoins extends Booking {
 // UTC-only availability engine).
 const DAILY_DIGEST_HOUR = 8;
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!process.env.CRON_SECRET || request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const supabase = createAdminClient();
   const now = new Date();
   const windowEnd = new Date(now.getTime() + 25 * 60 * 60 * 1000).toISOString();
